@@ -6,7 +6,7 @@
 <title>Project Lanka: Lanka vs Minissu (Online)</title>
 <meta name="claude:search" content="A strategy party game where one side plays the island of Sri Lanka unleashing dengue, floods, drought and crop pests, and five roles (Government, Mudalali, Media, Doctors, Public) try to keep the people alive for eight seasons. Each season brings hard choices and moral dilemmas that trade power against survival. Play solo against AI or pass one phone around with friends. Like Project Planet Earth vs Humanity, set in Sri Lanka.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+Sinhala:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+Sinhala:wght@500;700&family=Noto+Sans+Tamil:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tense, playful monsoon-night party game, Lankan street-banner energy
    IDEA: a Lankan TV news-desk map of the island on a stormy night
@@ -15,8 +15,12 @@
    LAYOUT: meters on top, map in the middle, choice cards in a panel below; stacks for phones */
 :root{color-scheme:dark;--sea:#0a2833;--sea2:#0f3a47;--ink:#f4ecd9;--dim:#b9c6c4;--saf:#f6a21a;--mar:#a3202a;--land:#2f7d4a;--card:#123f4c}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.45 "Baloo 2","Noto Sans Sinhala",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.45 "Baloo 2","Noto Sans Sinhala","Noto Sans Tamil",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 .si{font-family:"Noto Sans Sinhala",sans-serif;font-weight:700}
+body[data-l=si] .si,body[data-l=ta] .si{display:none}
+#langSw{position:fixed;top:8px;right:8px;z-index:30;display:flex;gap:4px;background:rgba(6,30,38,.85);padding:4px;border-radius:14px}
+#langSw button{min-height:34px;padding:0 10px;background:#24434b;font-weight:700;font-size:14px}
+#langSw button[aria-pressed=true]{background:var(--saf);color:#2a1700}
 button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:14px}
 button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
 .hide{display:none!important}
@@ -48,7 +52,7 @@ button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
     <path d="M100 52l8 10-8 8-8-8z" fill="#f6a21a"/>
   </svg>
   <h1>Project <b>Lanka</b></h1>
-  <p class="sub"><span class="si">ලංකා</span> vs <span class="si">මිනිස්සු</span></p>
+  <p class="sub" id="subT">ලංකා vs මිනිස්සු</p>
   <p class="tag">Be the island and wipe out the people with dengue, floods, drought and sena worms. Or join the Government, Mudalali, Media, Doctors and Public to survive 8 seasons, and finish with the most power.</p>
   <button class="big" id="bStart">Play</button>
   <div class="credit">Game By <b>LioNKoLLA</b></div>
@@ -244,6 +248,7 @@ textarea{min-height:120px;font-family:ui-monospace,monospace;font-size:13px}
 #title>svg{animation:bob 4s ease-in-out infinite}
 .mt .bar i{transition:width .8s}
 </style>
+<div id="langSw" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="si">සිං</button><button data-l="ta">தமிழ்</button></div>
 <div id="conn" class="conn hide" role="status"></div>
 <button id="chatBtn" class="chatBtn hide">Chat<span id="chatN" class="hide"></span></button>
 <div id="chatBox" class="chatBox hide">
@@ -446,9 +451,152 @@ function aiAct(role,opts){
 function aiDil(role,d){const sa=(d.a.fx.me||0)>(d.b.fx.me||0)?0:1;return Math.random()<S.greed[role]+.1?sa:(val(d.a.fx)>=val(d.b.fx)?0:1);}
 //CORE-END
 
+/* ===== languages: English, Sinhala, Tamil ===== */
+let LG='en';try{LG=localStorage.getItem('pl_lang')||'en';}catch(e){}
+if(!['en','si','ta'].includes(LG))LG='en';
+const TX={
+// roles & words
+'Mother Lanka':['ලංකා මාතා','இலங்கை அன்னை'],'Government':['ආණ්ඩුව','அரசாங்கம்'],'Mudalali':['මුදලාලි','முதலாளி'],'Media':['මාධ්‍ය','ஊடகம்'],'Doctors':['වෛද්‍යවරු','மருத்துவர்கள்'],'Public':['ජනතාව','பொதுமக்கள்'],
+'Lanka':['ලංකාව','இலங்கை'],'Dengue':['ඩෙංගු','டெங்கு'],'Floods':['ගංවතුර','வெள்ளம்'],'Drought':['නියඟය','வறட்சி'],'Sena worm':['සේනා දළඹුවා','படைப்புழு'],
+'Survival':['පැවැත්ම','உயிர்வாழ்வு'],'Trust':['විශ්වාසය','நம்பிக்கை'],'Lanka wrath':['ලංකාවේ කෝපය','இலங்கையின் சீற்றம்'],'Power':['බලය','செல்வாக்கு'],'Your power':['ඔබේ බලය','உங்கள் செல்வாக்கு'],'power':['බලය','செல்வாக்கு'],'trust':['විශ්වාසය','நம்பிக்கை'],
+'People':['ජනතාව','மக்கள்'],'Player':['ක්‍රීඩකයා','வீரர்'],'AI':['AI','AI'],'dilemma':['ගැටලුව','இக்கட்டு'],'helped':['උදව් ලැබුණා','உதவி கிடைத்தது'],
+'Jaffna':['යාපනය','யாழ்ப்பாணம்'],'Kurunegala':['කුරුණෑගල','குருணாகல்'],'Anuradhapura':['අනුරාධපුරය','அனுராதபுரம்'],'Batticaloa':['මඩකලපුව','மட்டக்களப்பு'],'Kandy':['මහනුවර','கண்டி'],'Colombo':['කොළඹ','கொழும்பு'],'Badulla':['බදුල්ල','பதுளை'],'Ratnapura':['රත්නපුරය','இரத்தினபுரி'],'Galle':['ගාල්ල','காலி'],
+// title & setup
+'Be the island and wipe out the people with dengue, floods, drought and sena worms. Or join the Government, Mudalali, Media, Doctors and Public to survive 8 seasons, and finish with the most power.':['දූපත ලෙස ඩෙංගු, ගංවතුර, නියඟය සහ සේනා දළඹුවන්ගෙන් මිනිසුන් විනාශ කරන්න. නැත්නම් ආණ්ඩුව, මුදලාලි, මාධ්‍ය, වෛද්‍යවරු සහ ජනතාව ලෙස එක්වී සෘතු 8ක් පසු කර වැඩිම බලය ලබා ගන්න.','தீவாக மாறி டெங்கு, வெள்ளம், வறட்சி, படைப்புழுக்களால் மக்களை அழியுங்கள். அல்லது அரசாங்கம், முதலாளி, ஊடகம், மருத்துவர்கள், பொதுமக்களாக 8 பருவங்களைக் கடந்து அதிக செல்வாக்குடன் முடியுங்கள்.'],
+'Play':['ක්‍රීඩා කරන්න','விளையாடு'],'Choose your side':['ඔබේ පැත්ත තෝරන්න','உங்கள் பக்கத்தைத் தேர்ந்தெடுங்கள்'],
+'Solo against AI, or pass one phone around with friends.':['AI එකට එරෙහිව තනිවම, නැත්නම් යාළුවන් සමඟ එක දුරකථනයක් අතින් අත දෙන්න.','AI-க்கு எதிராகத் தனியாக, அல்லது நண்பர்களுடன் ஒரே தொலைபேசியைக் கைமாற்றி விளையாடுங்கள்.'],
+'Play as Mother Lanka':['ලංකා මාතා ලෙස ක්‍රීඩා කරන්න','இலங்கை அன்னையாக விளையாடு'],'You are the island. Unleash disasters on 5 AI humans.':['ඔබ තමයි දූපත. AI මිනිසුන් 5දෙනාට ව්‍යසන එල්ල කරන්න.','நீங்களே தீவு. 5 AI மனிதர்கள் மீது பேரிடர்களை ஏவுங்கள்.'],
+'Play as Humanity':['මිනිසුන් ලෙස ක්‍රීඩා කරන්න','மனிதர்களாக விளையாடு'],'Pick one role. AI plays the island and your 4 teammates.':['එක භූමිකාවක් තෝරන්න. දූපත සහ ඔබේ සගයන් 4දෙනා AI ක්‍රීඩා කරයි.','ஒரு பாத்திரத்தைத் தேர்ந்தெடுங்கள். தீவையும் உங்கள் 4 தோழர்களையும் AI விளையாடும்.'],
+'Party: pass & play':['පාටි: අතින් අත දෙමින්','பார்ட்டி: கைமாற்றி விளையாடு'],'2 to 6 friends share this phone. Each choice is secret.':['යාළුවන් 2ත් 6ත් අතර මේ දුරකථනය බෙදා ගනියි. හැම තේරීමක්ම රහසිගතයි.','2 முதல் 6 நண்பர்கள் இந்தத் தொலைபேசியைப் பகிர்கிறார்கள். ஒவ்வொரு தேர்வும் ரகசியம்.'],
+'Online room':['ඔන්ලයින් කාමරය','ஆன்லைன் அறை'],'Friends join from their own phones with a room code. Empty seats are AI.':['යාළුවෝ කාමර කේතයකින් තමන්ගේම දුරකථනවලින් එක්වෙයි. හිස් ආසන AI වෙත.','நண்பர்கள் அறைக் குறியீட்டுடன் தங்கள் தொலைபேசிகளிலிருந்து இணைகிறார்கள். காலி இருக்கைகள் AI.'],
+'Start the 8 seasons':['සෘතු 8 ආරම්භ කරන්න','8 பருவங்களைத் தொடங்கு'],
+'Party mode needs at least 2 players. Tap AI to switch a seat to Player.':['පාටි ක්‍රමයට අවම වශයෙන් ක්‍රීඩකයන් 2දෙනෙක් ඕන. ආසනයක් ක්‍රීඩකයෙක් බවට මාරු කිරීමට AI ඔබන්න.','பார்ட்டி முறைக்குக் குறைந்தது 2 வீரர்கள் தேவை. இருக்கையை வீரராக மாற்ற AI-ஐத் தொடுங்கள்.'],
+// game
+'Leave':['ඉවත් වෙන්න','வெளியேறு'],'Tap a district to see its levels.':['මට්ටම් බැලීමට දිස්ත්‍රික්කයක් ඔබන්න.','நிலைகளைக் காண ஒரு மாவட்டத்தைத் தொடுங்கள்.'],
+'Mother Lanka, choose one disaster. Low trust makes you stronger.':['ලංකා මාතා, එක ව්‍යසනයක් තෝරන්න. අඩු විශ්වාසය ඔබව ශක්තිමත් කරයි.','இலங்கை அன்னையே, ஒரு பேரிடரைத் தேர்ந்தெடுங்கள். குறைந்த நம்பிக்கை உங்களை வலிமையாக்கும்.'],
+'Where does it hit?':['කොහෙද පහර වදින්නේ?','எங்கே தாக்கும்?'],'Pick the epicenter. Helped districts take less damage.':['කේන්ද්‍රස්ථානය තෝරන්න. උදව් ලැබූ දිස්ත්‍රික්කවලට හානිය අඩුයි.','மையப்புள்ளியைத் தேர்ந்தெடுங்கள். உதவி பெற்ற மாவட்டங்களுக்குச் சேதம் குறைவு.'],
+'Send help where?':['උදව් යවන්නේ කොහාටද?','உதவியை எங்கே அனுப்புவது?'],'Your choice stays secret until the news.':['පුවත් එනතුරු ඔබේ තේරීම රහසිගතයි.','செய்தி வரும்வரை உங்கள் தேர்வு ரகசியம்.'],'Pick one action for this season.':['මේ සෘතුවට එක ක්‍රියාවක් තෝරන්න.','இந்தப் பருவத்துக்கு ஒரு செயலைத் தேர்ந்தெடுங்கள்.'],
+'Tap a district here or on the map.':['මෙතැනින් හෝ සිතියමෙන් දිස්ත්‍රික්කයක් ඔබන්න.','இங்கே அல்லது வரைபடத்தில் ஒரு மாவட்டத்தைத் தொடுங்கள்.'],
+'Brace yourselves':['සූදානම් වෙන්න','தயாராகுங்கள்'],'Next season':['ඊළඟ සෘතුව','அடுத்த பருவம்'],'See the result':['ප්‍රතිඵලය බලන්න','முடிவைப் பார்'],
+'Epicenter:':['කේන්ද්‍රස්ථානය:','மையப்புள்ளி:'],'help arrived, damage reduced':['උදව් ලැබී හානිය අඩු විය','உதவி வந்தது, சேதம் குறைந்தது'],'Lanka strikes!':['ලංකාව පහර දෙයි!','இலங்கை தாக்குகிறது!'],
+'No peeking, everyone else.':['අනිත් හැමෝම, එබිකම් කරන්න එපා.','மற்றவர்கள் எட்டிப் பார்க்காதீர்கள்.'],
+'Chaos in the streets: trust is too low (extra −3).':['වීදිවල අවුල: විශ්වාසය ඉතා අඩුයි (අමතර −3).','தெருக்களில் குழப்பம்: நம்பிக்கை மிகவும் குறைவு (கூடுதல் −3).'],
+'Lanka wins':['ලංකාව ජයගත්තා','இலங்கை வென்றது'],'Humanity survives':['මිනිසුන් බේරුණා','மனிதர்கள் பிழைத்தார்கள்'],
+'You lose, Mother Lanka.':['ඔබ පරාදයි, ලංකා මාතා.','நீங்கள் தோற்றீர்கள், இலங்கை அன்னையே.'],'You win, Mother Lanka!':['ඔබ ජයගත්තා, ලංකා මාතා!','நீங்கள் வென்றீர்கள், இலங்கை அன்னையே!'],'You lose: everyone is gone.':['ඔබ පරාදයි: හැමෝම නැති වුණා.','நீங்கள் தோற்றீர்கள்: எல்லோரும் அழிந்தார்கள்.'],'You win!':['ඔබ ජයගත්තා!','நீங்கள் வென்றீர்கள்!'],
+'Waiting for the host to start a new game…':['සත්කාරකයා නව ක්‍රීඩාවක් ආරම්භ කරන තෙක් බලා සිටී…','புதிய ஆட்டத்தை நடத்துநர் தொடங்கக் காத்திருக்கிறது…'],'Play again':['නැවත ක්‍රීඩා කරන්න','மீண்டும் விளையாடு'],
+// online
+'One phone hosts the game. Friends open the same link and type the room code.':['එක දුරකථනයක් ක්‍රීඩාව පවත්වයි. යාළුවෝ එකම සබැඳිය විවෘත කර කාමර කේතය ටයිප් කරයි.','ஒரு தொலைபேசி ஆட்டத்தை நடத்தும். நண்பர்கள் அதே இணைப்பைத் திறந்து அறைக் குறியீட்டை உள்ளிடுவார்கள்.'],
+'Paste your Firebase config':['ඔබේ Firebase config අලවන්න','உங்கள் Firebase config-ஐ ஒட்டுங்கள்'],
+'From Firebase console, Project settings, Your apps, Web app. It must include databaseURL. You can also put it in FIREBASE_CONFIG at the top of the script before you upload the file.':['Firebase console → Project settings → Your apps → Web app. databaseURL අඩංගු විය යුතුයි. ගොනුව උඩුගත කිරීමට පෙර script එකේ ඉහළ FIREBASE_CONFIG තුලද දැමිය හැක.','Firebase console → Project settings → Your apps → Web app. அதில் databaseURL இருக்க வேண்டும். கோப்பை பதிவேற்றும் முன் script-இன் மேலே FIREBASE_CONFIG-இலும் வைக்கலாம்.'],
+'Save config':['config සුරකින්න','config-ஐச் சேமி'],'Your name':['ඔබේ නම','உங்கள் பெயர்'],'Create room':['කාමරයක් සාදන්න','அறையை உருவாக்கு'],'Or join with a code':['නැත්නම් කේතයකින් එක්වන්න','அல்லது குறியீட்டுடன் சேருங்கள்'],'Join':['එක්වන්න','சேர்'],'Change Firebase config':['Firebase config වෙනස් කරන්න','Firebase config-ஐ மாற்று'],
+'Room code':['කාමර කේතය','அறைக் குறியீடு'],'Copy invite link':['ආරාධනා සබැඳිය පිටපත් කරන්න','அழைப்பு இணைப்பை நகலெடு'],'Take a seat':['ආසනයක් ගන්න','ஓர் இருக்கையைப் பிடியுங்கள்'],'Start the game':['ක්‍රීඩාව අරඹන්න','ஆட்டத்தைத் தொடங்கு'],'Leave room':['කාමරයෙන් ඉවත් වෙන්න','அறையிலிருந்து வெளியேறு'],'Back':['ආපසු','பின்'],
+'AI if empty':['හිස් නම් AI','காலியாக இருந்தால் AI'],'(you)':['(ඔබ)','(நீங்கள்)'],'Free':['නිදහස් කරන්න','விடுவி'],'Sit here':['මෙතන වාඩි වෙන්න','இங்கே அமர்'],
+'You are the host. Start when everyone is seated.':['ඔබ සත්කාරකයා. හැමෝම වාඩි වුණාම අරඹන්න.','நீங்களே நடத்துநர். எல்லோரும் அமர்ந்ததும் தொடங்குங்கள்.'],'Waiting for the host to start…':['සත්කාරකයා ආරම්භ කරන තෙක් බලා සිටී…','நடத்துநர் தொடங்கக் காத்திருக்கிறது…'],
+'Link copied. Send it to your friends.':['සබැඳිය පිටපත් විය. යාළුවන්ට යවන්න.','இணைப்பு நகலெடுக்கப்பட்டது. நண்பர்களுக்கு அனுப்புங்கள்.'],'At least one person needs a seat.':['අවම වශයෙන් කෙනෙක් ආසනයක් ගත යුතුයි.','குறைந்தது ஒருவர் இருக்கை எடுக்க வேண்டும்.'],
+'Type your name first.':['මුලින් ඔබේ නම ටයිප් කරන්න.','முதலில் உங்கள் பெயரை உள்ளிடுங்கள்.'],'Room codes have 4 letters.':['කාමර කේතවල අකුරු 4ක් ඇත.','அறைக் குறியீட்டில் 4 எழுத்துகள் உள்ளன.'],
+'Could not load Firebase. Check your internet and that this page is not blocked.':['Firebase පූරණය කළ නොහැකි විය. ඔබේ අන්තර්ජාලය සහ මේ පිටුව අවහිර වී නැති බව පරීක්ෂා කරන්න.','Firebase-ஐ ஏற்ற முடியவில்லை. இணையத்தையும் இந்தப் பக்கம் தடுக்கப்படவில்லை என்பதையும் சரிபாருங்கள்.'],
+'Firebase refused the write. Check your database rules (see the setup note).':['Firebase ලිවීම ප්‍රතික්ෂේප කළා. ඔබේ database rules පරීක්ෂා කරන්න.','Firebase எழுதுதலை மறுத்தது. உங்கள் database rules-ஐச் சரிபாருங்கள்.'],
+'Could not reach Firebase. Check databaseURL and rules.':['Firebase වෙත ළඟා විය නොහැකි විය. databaseURL සහ rules පරීක්ෂා කරන්න.','Firebase-ஐ அடைய முடியவில்லை. databaseURL, rules-ஐச் சரிபாருங்கள்.'],
+'That does not look like a Firebase config with apiKey and databaseURL.':['මේක apiKey සහ databaseURL සහිත Firebase config එකක් වගේ නැහැ.','இது apiKey, databaseURL கொண்ட Firebase config போலத் தெரியவில்லை.'],
+'The game stopped. Start again from the lobby.':['ක්‍රීඩාව නතර විය. ලොබියෙන් නැවත අරඹන්න.','ஆட்டம் நின்றுவிட்டது. லாபியிலிருந்து மீண்டும் தொடங்குங்கள்.'],
+'Waiting for the host to start the next season…':['සත්කාරකයා ඊළඟ සෘතුව අරඹන තෙක් බලා සිටී…','அடுத்த பருவத்தை நடத்துநர் தொடங்கக் காத்திருக்கிறது…'],
+'Mother Lanka is choosing a disaster…':['ලංකා මාතා ව්‍යසනයක් තෝරමින්…','இலங்கை அன்னை பேரிடரைத் தேர்ந்தெடுக்கிறாள்…'],'Humans are choosing in secret…':['මිනිසුන් රහසිගතව තෝරමින්…','மனிதர்கள் ரகசியமாகத் தேர்ந்தெடுக்கிறார்கள்…'],
+'Your choice is locked in.':['ඔබේ තේරීම අගුළු දැමුවා.','உங்கள் தேர்வு உறுதியானது.'],'Waiting for:':['බලා සිටින්නේ:','காத்திருப்பது:'],'Anyone who takes longer than 90 seconds gets an AI pick.':['තත්පර 90කට වැඩි කාලයක් ගන්නා අයට AI තේරීමක් ලැබේ.','90 வினாடிகளுக்கு மேல் எடுப்பவருக்கு AI தேர்வு கிடைக்கும்.'],
+'Connection lost. Reconnecting…':['සම්බන්ධතාව බිඳ වැටුණා. නැවත සම්බන්ධ වෙමින්…','இணைப்பு துண்டிக்கப்பட்டது. மீண்டும் இணைக்கிறது…'],'Host disconnected. Choosing a new host…':['සත්කාරකයා විසන්ධි වුණා. නව සත්කාරකයෙක් තෝරමින්…','நடத்துநர் துண்டிக்கப்பட்டார். புதிய நடத்துநரைத் தேர்ந்தெடுக்கிறது…'],
+'Chat':['චැට්','அரட்டை'],'Room chat':['කාමර චැට්','அறை அரட்டை'],'Close':['වසන්න','மூடு'],'Say something…':['යමක් කියන්න…','ஏதாவது சொல்லுங்கள்…'],'Send':['යවන්න','அனுப்பு'],
+'Aiyo!':['අයියෝ!','ஐயோ!'],'Hari hari':['හරි හරි','சரி சரி'],'Trust me':['මාව විශ්වාස කරන්න','என்னை நம்புங்கள்'],'Suspicious…':['සැක සහිතයි…','சந்தேகமாக இருக்கு…'],'Help me!':['මට උදව් කරන්න!','உதவுங்கள்!'],'Ado!':['අඩෝ!','டேய்!'],
+// Lanka cards
+'Monsoon arrives':['මෝසම පැමිණේ','பருவமழை வருகிறது'],'The south-west monsoon hits. Kelani and Kalu rivers rise.':['නිරිතදිග මෝසම ඇති වේ. කැලණි සහ කලු ගංගා ඉහළ නගී.','தென்மேற்குப் பருவமழை தாக்குகிறது. களனி, களு ஆறுகள் பெருக்கெடுக்கின்றன.'],
+'Mosquito boom':['මදුරු පිපිරීම','கொசு பெருக்கம்'],'Every coconut shell and tyre becomes a breeding pond.':['හැම පොල් කටුවක්ම සහ ටයරයක්ම බෝවන පොකුණක් වෙයි.','ஒவ்வொரு தேங்காய் ஓடும் டயரும் கொசு வளரும் குளமாகிறது.'],
+'Dry Yala season':['නියං යල කන්නය','வறண்ட யால பருவம்'],'Village tanks crack. Wells in the dry zone go empty.':['ගම්මානවල වැව් පැලී යයි. වියළි කලාපයේ ළිං හිස් වේ.','கிராமத்துக் குளங்கள் வெடிக்கின்றன. வறண்ட வலயக் கிணறுகள் வற்றுகின்றன.'],
+'Sena swarm':['සේනා රංචුව','படைப்புழுக் கூட்டம்'],'Fall armyworm marches through the paddy and maize.':['සේනා දළඹුවා වී සහ බඩඉරිඟු කෙත්වල පැතිරී යයි.','படைப்புழு நெல், சோளக் கழனிகளில் படையெடுக்கிறது.'],
+'Hill landslide':['කඳුකර නායයෑම','மலைச்சரிவு'],'Heavy rain loosens the hills of Badulla and Kegalle.':['අධික වර්ෂාවෙන් බදුල්ල සහ කෑගල්ලේ කඳු බුරුල් වේ.','கனமழையால் பதுளை, கேகாலை மலைகள் தளர்கின்றன.'],
+'WhatsApp rumour storm':['WhatsApp කටකතා කුණාටුව','WhatsApp வதந்திப் புயல்'],'"Banks close tomorrow!" Everyone panics.':['"හෙට බැංකු වහනවා!" හැමෝම කලබල වෙයි.','"நாளை வங்கிகள் மூடப்படும்!" எல்லோரும் பதறுகிறார்கள்.'],
+'Reservoirs empty':['ජලාශ හිස් වේ','நீர்த்தேக்கங்கள் வற்றின'],'No water at Victoria dam. Power cuts begin.':['වික්ටෝරියා වේල්ලේ ජලය නැත. විදුලි කප්පාදු ආරම්භ වේ.','விக்டோரியா அணையில் தண்ணீர் இல்லை. மின்வெட்டு தொடங்குகிறது.'],
+'Clogged drains':['අවහිර වූ කාණු','அடைபட்ட வடிகால்கள்'],'Plastic chokes the canals of Colombo.':['ප්ලාස්ටික් නිසා කොළඹ ඇළ දොළ අවහිර වේ.','பிளாஸ்டிக் கொழும்பின் கால்வாய்களை அடைக்கிறது.'],
+'Crop failure':['බෝග විනාශය','பயிர் தோல்வி'],'Heat and worms ruin the Maha harvest.':['රස්නය සහ පණුවන් මහ කන්න අස්වැන්න විනාශ කරයි.','வெப்பமும் புழுக்களும் பெரும்போக அறுவடையை அழிக்கின்றன.'],
+// Government
+'Army clean-up drive':['හමුදා පිරිසිදු කිරීමේ ව්‍යාපාරය','இராணுவத் துப்புரவு இயக்கம்'],'Soldiers clear breeding sites house to house.':['සොල්දාදුවන් ගෙයින් ගෙට ගොස් මදුරු බෝවන තැන් පිරිසිදු කරයි.','படையினர் வீடு வீடாகச் சென்று கொசு பெருகும் இடங்களை அகற்றுகின்றனர்.'],
+'Emergency relief fund':['හදිසි සහන අරමුදල','அவசர நிவாரண நிதி'],'Dry rations and cash for affected families.':['පීඩාවට පත් පවුල්වලට වියළි සලාක සහ මුදල්.','பாதிக்கப்பட்ட குடும்பங்களுக்கு உலர் உணவும் பணமும்.'],
+'Open the spill gates':['වාන් දොරටු ඇරීම','மதகுகளைத் திறத்தல்'],'Save the towns, but lose stored water.':['නගර බේරා ගනී, නමුත් ගබඩා කළ ජලය නැති වේ.','நகரங்களைக் காக்கலாம், ஆனால் சேமித்த நீர் போகும்.'],
+'Gag the TV channels':['රූපවාහිනී නාලිකා වහන් කිරීම','தொலைக்காட்சிகளின் வாயை அடைத்தல்'],'"Stop spreading fear." Media loses power.':['"බය පතුරවන එක නවත්වන්න." මාධ්‍යයට බලය නැති වේ.','"பயம் பரப்புவதை நிறுத்துங்கள்." ஊடகம் செல்வாக்கை இழக்கிறது.'],
+'Import rice':['සහල් ආනයනය','அரிசி இறக்குமதி'],'Fill the shops before prices explode.':['මිල සීඝ්‍රයෙන් නොවැඩෙන්න කලින් කඩ පුරවන්න.','விலை உயரும் முன் கடைகளை நிரப்புங்கள்.'],
+'Scheduled power cuts':['නියමිත විදුලි කප්පාදු','திட்டமிட்ட மின்வெட்டு'],'Save water in the dams, anger the people.':['වේල්ලල ජලය ඉතිරි කරයි, ජනතාව කෝපයට පත් කරයි.','அணைகளில் நீரைச் சேமிக்கலாம், மக்கள் கோபப்படுவார்கள்.'],
+// Mudalali
+'Donate water bowsers':['ජල බවුසර් පරිත්‍යාග කරන්න','தண்ணீர் லொறிகளை வழங்குதல்'],'Free drinking water to dry villages.':['වියළි ගම්මානවලට නොමිලේ පානීය ජලය.','வறண்ட கிராமங்களுக்கு இலவச குடிநீர்.'],
+'Sell water at triple price':['වතුර තෙගුණ මිලට විකුණන්න','தண்ணீரை மூன்று மடங்கு விலைக்கு விற்றல்'],'Business is business, malli.':['ව්‍යාපාරය ව්‍යාපාරයමයි, මල්ලි.','வியாபாரம் வியாபாரம்தான், தம்பி.'],
+'Fund drain clearing':['කාණු පිරිසිදු කිරීමට අරමුදල් දෙන්න','வடிகால் துப்புரவுக்கு நிதி'],'Your company name on every canal.':['හැම ඇළකම ඔබේ සමාගමේ නම.','ஒவ்வொரு கால்வாயிலும் உங்கள் நிறுவனத்தின் பெயர்.'],
+'Import pesticides':['පළිබෝධනාශක ආනයනය','பூச்சிக்கொல்லி இறக்குமதி'],'Bulk order against the armyworm.':['සේනා දළඹුවාට එරෙහිව තොග ඇණවුමක්.','படைப்புழுவுக்கு எதிராகப் பெரும் ஆர்டர்.'],
+'Hoard rice, sell later':['සහල් ගබඩා කර පසුව විකුණන්න','அரிசியைப் பதுக்கி, பின்னர் விற்றல்'],'Lock the stores and wait for the price.':['ගබඩා වසා මිල ඉහළ යනතුරු බලා සිටින්න.','கிடங்குகளைப் பூட்டி விலை ஏறக் காத்திருங்கள்.'],
+'Sponsor solar panels':['සූර්ය පැනල් අනුග්‍රහය','சூரிய தகடுகளுக்கு நிதியுதவி'],'Rooftop solar for schools and hospitals.':['පාසල් සහ රෝහල්වලට වහල සූර්ය පැනල්.','பள்ளிகளுக்கும் மருத்துவமனைகளுக்கும் கூரை சூரிய மின்தகடுகள்.'],
+// Media
+'Dengue awareness ad':['ඩෙංගු දැනුවත් කිරීමේ ප්‍රචාරය','டெங்கு விழிப்புணர்வு விளம்பரம்'],'"Clean your garden every Sunday."':['"හැම ඉරිදාම ඔබේ වත්ත පිරිසිදු කරන්න."','"ஒவ்வொரு ஞாயிறும் தோட்டத்தைச் சுத்தம் செய்யுங்கள்."'],
+'Flood early-warning live':['ගංවතුර කල්තියා අනතුරු ඇඟවීම සජීවීව','வெள்ள முன்னெச்சரிக்கை நேரலை'],'Rolling river levels on every channel.':['හැම නාලිකාවකම ගංගා ජල මට්ටම් සජීවීව.','எல்லா அலைவரிசைகளிலும் ஆற்று நீர்மட்டம்.'],
+'Breaking news drama':['විශේෂ පුවත් නාට්‍ය','பரபரப்புச் செய்தி நாடகம்'],'Loud music, red text, record ratings.':['හයියෙන් සංගීතය, රතු අකුරු, වාර්තාගත රේටිංස්.','உரத்த இசை, சிவப்பு எழுத்து, சாதனை மதிப்பீடுகள்.'],
+'Fact-check the rumours':['කටකතා සත්‍යාපනය කරන්න','வதந்திகளை உண்மை சரிபார்த்தல்'],'Bust the WhatsApp fake news.':['WhatsApp ව්‍යාජ පුවත් බිඳ දමන්න.','WhatsApp போலிச் செய்திகளை முறியடியுங்கள்.'],
+'Telethon fundraiser':['ටෙලිතෝන් අරමුදල් රැස් කිරීම','நேரலை நிதி திரட்டல்'],'The whole country donates on live TV.':['මුළු රටම සජීවී රූපවාහිනියේ පරිත්‍යාග කරයි.','நாடே நேரலைத் தொலைக்காட்சியில் நன்கொடை அளிக்கிறது.'],
+'Farmer tips show':['ගොවි උපදෙස් වැඩසටහන','விவசாயிகள் ஆலோசனை நிகழ்ச்சி'],'Experts teach pest and water control.':['විශේෂඥයන් පළිබෝධ සහ ජල පාලනය උගන්වයි.','நிபுணர்கள் பூச்சி, நீர் மேலாண்மை கற்பிக்கிறார்கள்.'],
+// Doctors
+'Fogging and larvicide':['ධූමායනය සහ කීටනාශක','புகையடித்தலும் புழுக்கொல்லியும்'],'PHI teams fog every lane at dusk.':['මහජන සෞඛ්‍ය පරීක්ෂකවරු සවස හැම පටුමගකම දුම් ගහයි.','சுகாதாரப் பரிசோதகர்கள் மாலையில் ஒவ்வொரு தெருவிலும் புகையடிக்கிறார்கள்.'],
+'Field hospitals':['ක්ෂේත්‍ර රෝහල්','களமருத்துவமனைகள்'],'Tents and drips in every district.':['හැම දිස්ත්‍රික්කයකම කූඩාරම් සහ සේලයින්.','ஒவ்வொரு மாவட்டத்திலும் கூடாரங்களும் சேலைன்களும்.'],
+'Drought-proof paddy seed':['නියඟයට ඔරොත්තු දෙන වී බීජ','வறட்சியைத் தாங்கும் நெல் விதை'],'Lab-bred seed that needs less water.':['අඩු ජලයක් ඇති ප්‍රයෝගාගාරයේ බිහි කළ බීජ.','குறைந்த நீர் போதுமான ஆய்வகத்தில் உருவாக்கிய விதை.'],
+'Biocontrol wasps':['ජීව පාලන බඹරු','உயிரியல் கட்டுப்பாட்டுக் குளவிகள்'],'Release natural enemies of the sena.':['සේනාවේ ස්වාභාවික සතුරන් මුදා හරින්න.','படைப்புழுவின் இயற்கை எதிரிகளை விடுவியுங்கள்.'],
+'Publish research for fame':['කීර්තියට පර්යේෂණ පල කරන්න','புகழுக்காக ஆய்வை வெளியிடுதல்'],'A paper with your name, nothing more.':['ඔබේ නමින් පත්‍රිකාවක්, ඊට වැඩි දෙයක් නැහැ.','உங்கள் பெயரில் ஒரு கட்டுரை, வேறொன்றுமில்லை.'],
+'Rain-water harvesting':['වැසි ජල සංචිත කිරීම','மழைநீர் சேகரிப்பு'],'Tanks on every roof.':['හැම වහලකම ටැංකි.','ஒவ்வொரு கூரையிலும் தொட்டிகள்.'],
+// Public
+'Shramadana clean-up':['ශ්‍රමදාන පිරිසිදු කිරීම','சிரமதானத் துப்புரவு'],'The whole lane cleans together.':['මුළු පටුමගම එකට පිරිසිදු කරයි.','ஒட்டுமொத்தத் தெருவும் சேர்ந்து சுத்தம் செய்கிறது.'],
+'Sandbag the river bank':['ගං ඉවුරේ වැලි මල්ලි තබන්න','ஆற்றங்கரையில் மணல் மூட்டை அடுக்குதல்'],'Neighbours stack bags through the night.':['අල්ලපු ගෙවල් අය රාත්‍රිය පුරා මල්ලි ගොඩ ගසයි.','அயலவர்கள் இரவு முழுவதும் மூட்டைகளை அடுக்குகிறார்கள்.'],
+'Save water at home':['ගෙදර වතුර ඉතිරි කරන්න','வீட்டில் தண்ணீரைச் சேமித்தல்'],'Bucket baths and no car washing.':['බාල්දියෙන් නාන්න, වාහන සේදීම නැහැ.','வாளியில் குளியல், கார் கழுவுதல் இல்லை.'],
+'Panic buying':['භීතියෙන් බඩු මිලදී ගැනීම','பதற்றத்தில் வாங்கிக் குவித்தல்'],'Empty the shelves before anyone else.':['අනිත් අය එන්න කලින් රාක්ක හිස් කරන්න.','மற்றவர்கள் வரும் முன் அலமாரிகளைக் காலி செய்யுங்கள்.'],
+'Help the neighbours':['අසල්වැසියන්ට උදව් කරන්න','அயலவர்களுக்கு உதவுதல்'],'Share food and shelter after the storm.':['කුණාටුවෙන් පසු ආහාර සහ නවාතැන් බෙදා ගන්න.','புயலுக்குப் பின் உணவையும் தங்குமிடத்தையும் பகிருங்கள்.'],
+'Home garden (gewaththa)':['ගෙවත්ත','வீட்டுத் தோட்டம்'],'Grow your own veg and greens.':['ඔබේම එළවළු සහ කොළ වර්ග වවන්න.','உங்கள் சொந்தக் காய்கறி, கீரைகளை வளருங்கள்.'],
+// dilemmas
+'A big foreign loan arrives, with heavy conditions.':['විශාල විදේශ ණයක් දැඩි කොන්දේසි සහිතව පැමිණේ.','கடுமையான நிபந்தனைகளுடன் பெரிய வெளிநாட்டுக் கடன் வருகிறது.'],'Take the loan':['ණය ගන්න','கடனை வாங்கு'],'Refuse it':['ප්‍රතික්ෂේප කරන්න','மறுத்துவிடு'],
+'Election next year! Hand out free goodies?':['ඊළඟ අවුරුද්දේ මැතිවරණය! නොමිලේ දේවල් බෙදන්නද?','அடுத்த ஆண்டு தேர்தல்! இலவசங்களை வழங்கலாமா?'],'Yes, free goodies':['ඔව්, නොමිලේ දේවල්','ஆம், இலவசங்கள்'],'No, spend on relief':['නැහැ, සහනවලට වියදම් කරන්න','வேண்டாம், நிவாரணத்துக்குச் செலவிடு'],
+'A company wants to bulldoze the mangroves for a hotel. Your cut is big.':['සමාගමක් හෝටලයකට කඩොලාන විනාශ කරන්න ඕනෑ. ඔබේ කොටස විශාලයි.','ஒரு நிறுவனம் ஹோட்டலுக்காகக் கண்டல் காடுகளை அழிக்க விரும்புகிறது. உங்கள் பங்கு பெரியது.'],'Take the deal':['ගනුදෙනුව ගන්න','ஒப்பந்தத்தை ஏற்றுக்கொள்'],'Protect the mangroves':['කඩොලාන ආරක්ෂා කරන්න','கண்டல் காடுகளைக் காப்பாற்று'],
+'Your workers ask for leave to save their flooded homes.':['ඔබේ සේවකයෝ ගංවතුරෙන් යට වූ ගෙවල් බේරා ගන්න නිවාඩු ඉල්ලයි.','உங்கள் ஊழியர்கள் வெள்ளத்தில் மூழ்கிய வீடுகளைக் காக்க விடுப்பு கேட்கிறார்கள்.'],'Refuse, keep the shop open':['ප්‍රතික්ෂේප කර කඩේ ඇරලා තබන්න','மறுத்து, கடையைத் திறந்து வை'],'Grant the leave':['නිවාඩු දෙන්න','விடுப்பு கொடு'],
+'A leaked video of a minister lands on your desk.':['ඇමතිවරයෙකුගේ කාන්දු වූ වීඩියෝවක් ඔබේ මේසයට පැමිණේ.','ஒரு அமைச்சரின் கசிந்த வீடியோ உங்கள் மேசைக்கு வருகிறது.'],'Air it tonight':['අද රෑ විකාශය කරන්න','இன்றிரவே ஒளிபரப்பு'],'Bury it, focus on the crisis':['යටපත් කර අර්බුදයට අවධානය යොමු කරන්න','புதைத்துவிட்டு நெருக்கடியில் கவனம் செலுத்து'],
+'A sponsor asks you to hide a pesticide scandal.':['අනුග්‍රාහකයෙක් පළිබෝධනාශක වංචාවක් සඟවන්න ඉල්ලයි.','ஒரு ஆதரவாளர் பூச்சிக்கொல்லி ஊழலை மறைக்கச் சொல்கிறார்.'],'Hide it, keep the money':['සඟවා මුදල් තබා ගන්න','மறைத்துப் பணத்தை வைத்துக்கொள்'],'Report the truth':['සත්‍යය වාර්තා කරන්න','உண்மையைச் சொல்'],
+'The union wants to strike for better pay.':['වෘත්තීය සමිතිය හොඳ වැටුපක් සඳහා වැඩ වර්ජනය කරන්න කැමතියි.','தொழிற்சங்கம் சிறந்த ஊதியத்துக்காக வேலைநிறுத்தம் செய்ய விரும்புகிறது.'],'Strike!':['වර්ජනය!','வேலைநிறுத்தம்!'],'Keep working':['දිගටම වැඩ කරන්න','தொடர்ந்து வேலை செய்'],
+'An untested "miracle paani" cure is trending. Endorse it for fame?':['පරීක්ෂා නොකළ "ප්‍රාතිහාර්යාත්මක පැණි" ඖෂධයක් ජනප්‍රියයි. කීර්තියට අනුමත කරන්නද?','சோதிக்கப்படாத "அதிசய பானி" மருந்து பிரபலமாகிறது. புகழுக்காக ஆதரிக்கலாமா?'],'Endorse it':['අනුමත කරන්න','ஆதரி'],'Warn people off it':['මිනිසුන්ට අවවාද කරන්න','மக்களை எச்சரி'],
+"Your neighbour's water tank is full of larvae.":['ඔබේ අසල්වැසියාගේ වතුර ටැංකිය කීටයන්ගෙන් පිරී ඇත.','உங்கள் அயலவரின் தண்ணீர்த் தொட்டி புழுக்களால் நிரம்பியுள்ளது.'],'Report it to the PHI':['මහජන සෞඛ්‍ය පරීක්ෂකට දැනුම් දෙන්න','சுகாதாரப் பரிசோதகருக்குத் தெரிவி'],'Mind your own business':['ඔබේ වැඩේ බලන්න','உன் வேலையைப் பார்'],
+'A protest at Galle Face demands relief money.':['ගාලු මුවදොර විරෝධතාවක් සහන මුදල් ඉල්ලයි.','காலிமுகத்திடல் போராட்டம் நிவாரணப் பணம் கோருகிறது.'],'Join the protest':['විරෝධතාවට එක්වන්න','போராட்டத்தில் சேர்'],'Stay home and help locally':['ගෙදර ඉඳලා ප්‍රදේශයට උදව් කරන්න','வீட்டில் இருந்து உள்ளூரில் உதவு']
+};
+const I18N_IDX=()=>LG==='si'?0:1;
+const tDis=n=>({'Dengue':1,'Floods':1,'Drought':1,'Sena worm':1}[n]);
+const PAT=[
+ [/^Season (\d+): strike the humans$/,m=>LG==='si'?`සෘතුව ${m[1]}: මිනිසුන්ට පහර දෙන්න`:`பருவம் ${m[1]}: மனிதர்களைத் தாக்குங்கள்`],
+ [/^Season (\d+) of (\d+)$/,m=>LG==='si'?`සෘතුව ${m[1]} / ${m[2]}`:`பருவம் ${m[1]} / ${m[2]}`],
+ [/^Season (\d*) news$/,m=>LG==='si'?`සෘතුව ${m[1]} පුවත්`:`பருவம் ${m[1]} செய்திகள்`],
+ [/^Dilemma for (.+)$/,m=>LG==='si'?`${T(m[1])} සඳහා ගැටලුවක්`:`${T(m[1])}க்கான இக்கட்டு`],
+ [/^(.+): your move$/,m=>LG==='si'?`${T(m[1])}: ඔබේ පියවර`:`${T(m[1])}: உங்கள் நகர்வு`],
+ [/^Pass the phone to (.+)$/,m=>LG==='si'?`දුරකථනය ${T(m[1])} වෙත දෙන්න`:`தொலைபேசியை ${T(m[1])}டம் கொடுங்கள்`],
+ [/^I'm (.+), show my cards$/,m=>LG==='si'?`මම ${T(m[1])}, මගේ කාඩ්පත් පෙන්වන්න`:`நான் ${T(m[1])}, என் அட்டைகளைக் காட்டு`],
+ [/^Disasters spread and take (\d+) survival\.$/,m=>LG==='si'?`ව්‍යසන පැතිරී පැවැත්ම ${m[1]}ක් ගනී.`:`பேரிடர்கள் பரவி உயிர்வாழ்வில் ${m[1]} எடுக்கின்றன.`],
+ [/^(.+) is out of control \(extra −5\)\.$/,m=>LG==='si'?`${T(m[1])} පාලනයෙන් ගිහින් (අමතර −5).`:`${T(m[1])} கட்டுப்பாட்டை இழந்தது (கூடுதல் −5).`],
+ [/^(.+) power$/,m=>LG==='si'?`${T(m[1])} බලය`:`${T(m[1])} செல்வாக்கு`],
+ [/^The island has taken back its land\. Humanity did not survive the (\d+) seasons\.$/,m=>LG==='si'?`දූපත තම භූමිය ආපසු ගත්තා. මිනිසුන්ට සෘතු ${m[1]}ක් නොනැසී ඉන්න බැරි වුණා.`:`தீவு தன் நிலத்தை மீட்டுக்கொண்டது. மனிதர்களால் ${m[1]} பருவங்கள் பிழைக்க முடியவில்லை.`],
+ [/^(.+) ends with the most power \((\d+)\) and wins the game\.$/,m=>LG==='si'?`${T(m[1])} වැඩිම බලය (${m[2]}) ලබා ක්‍රීඩාව ජයගනී.`:`${T(m[1])} அதிக செல்வாக்குடன் (${m[2]}) ஆட்டத்தை வெல்கிறது.`],
+ [/^You survived, but (.+) wins\.$/,m=>LG==='si'?`ඔබ බේරුණා, නමුත් ${T(m[1])} ජයගනී.`:`நீங்கள் பிழைத்தீர்கள், ஆனால் ${T(m[1])} வெல்கிறது.`],
+ [/^Final survival (\d+) · trust (\d+)$/,m=>LG==='si'?`අවසාන පැවැත්ම ${m[1]} · විශ්වාසය ${m[2]}`:`இறுதி உயிர்வாழ்வு ${m[1]} · நம்பிக்கை ${m[2]}`],
+ [/^(\d+) online in this room\.$/,m=>LG==='si'?`මේ කාමරයේ ඔන්ලයින් ${m[1]}ක්.`:`இந்த அறையில் ${m[1]} பேர் ஆன்லைனில்.`],
+ [/^No room with code (.+)\.$/,m=>LG==='si'?`${m[1]} කේතයෙන් කාමරයක් නැත.`:`${m[1]} குறியீட்டில் அறை இல்லை.`],
+ [/^(Dengue|Floods|Drought|Sena worm) (\d+)( · helped)?$/,m=>`${T(m[1])} ${m[2]}${m[3]?' · '+T('helped'):''}`],
+];
+function T(s){
+ if(LG==='en'||s==null)return s;
+ s=String(s);const d=TX[s];
+ if(d&&d[I18N_IDX()])return d[I18N_IDX()];
+ for(const [re,fn] of PAT){const m=s.match(re);if(m)return fn(m);}
+ if(s.includes(' → ')){const p=s.split(' → ').map(T);return p.join(' → ');}
+ const c=s.match(/^([^:]{2,24}): (.+)$/);
+ if(c){const a=T(c[1]),b=T(c[2]);if(a!==c[1]||b!==c[2])return a+': '+b;}
+ return s;
+}
+
 const $=id=>document.getElementById(id);
-const show=id=>['title','setup','game','end','online'].forEach(s=>$(s).classList.toggle('hide',s!==id));
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=id=>{['title','setup','game','end','online'].forEach(s=>$(s).classList.toggle('hide',s!==id));$('langSw').classList.toggle('hide',!['title','setup','online'].includes(id));};
+const esc=s=>T(String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const av=r=>`<span class="av" style="background:${RN[r].c}"><svg viewBox="0 0 24 24" width="62%" height="62%" fill="#fff" aria-hidden="true">${ICON[r]||''}</svg></span>`;
 let AC=null;
 function tone(f,d,type){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
@@ -459,8 +607,8 @@ function renderSetup(){
  document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
  $('roleBox').classList.toggle('hide',mode!=='human');
  $('partyBox').classList.toggle('hide',mode!=='party');
- $('roles').innerHTML=ROLES.map(r=>`<button class="rb" data-r="${r}" aria-pressed="${r===myRole}">${av(r)}<span>${RN[r].n}<small class="si">${RN[r].si}</small></span></button>`).join('');
- $('partyBox').innerHTML=['lanka',...ROLES].map(r=>`<div class="seat">${av(r)}<span class="grow">${RN[r].n} <small class="si" style="color:var(--dim)">${RN[r].si}</small></span><button class="tog ${party[r]==='h'?'h':''}" data-s="${r}">${party[r]==='h'?'Player':'AI'}</button></div>`).join('');
+ $('roles').innerHTML=ROLES.map(r=>`<button class="rb" data-r="${r}" aria-pressed="${r===myRole}">${av(r)}<span>${T(RN[r].n)}<small class="si">${RN[r].si}</small></span></button>`).join('');
+ $('partyBox').innerHTML=['lanka',...ROLES].map(r=>`<div class="seat">${av(r)}<span class="grow">${T(RN[r].n)} <small class="si" style="color:var(--dim)">${RN[r].si}</small></span><button class="tog ${party[r]==='h'?'h':''}" data-s="${r}">${T(party[r]==='h'?'Player':'AI')}</button></div>`).join('');
 }
 $('setup').addEventListener('click',e=>{
  const m=e.target.closest('.mode'),rb=e.target.closest('.rb'),tg=e.target.closest('.tog');
@@ -473,7 +621,7 @@ $('goBtn').onclick=()=>{
  ONLINE=false;
  let seats={lanka:'ai'};ROLES.forEach(r=>seats[r]='ai');
  if(mode==='lanka')seats.lanka='h'; else if(mode==='human')seats[myRole]='h';
- else{ seats={...party}; const n=Object.values(seats).filter(v=>v==='h').length; if(n<2){$('err').textContent='Party mode needs at least 2 players. Tap AI to switch a seat to Player.';return;} }
+ else{ seats={...party}; const n=Object.values(seats).filter(v=>v==='h').length; if(n<2){$('err').textContent=T('Party mode needs at least 2 players. Tap AI to switch a seat to Player.');return;} }
  tone(660,.2);newGame(seats);show('game');buildMap();refresh();loop();
 };
 
@@ -505,7 +653,7 @@ function buildMap(){
  <g id="oCloud" opacity="0" style="transition:opacity .8s"><g class="cl"><ellipse cx="46" cy="22" rx="30" ry="12" fill="#2b3a4a"/><ellipse cx="70" cy="16" rx="24" ry="13" fill="#34465a"/><ellipse cx="28" cy="26" rx="20" ry="9" fill="#243241"/><path d="M62 30l-7 14h6l-5 14 14-18h-7l6-10z" fill="#ffe36a" class="bolt"/></g></g>
  <g id="oRain" opacity="0">${rain}</g>
  <g id="oSun" opacity="0" style="transition:opacity .8s" transform="translate(190 38)"><g class="spin">${Array.from({length:12},(_,i)=>`<path d="M0-15L2-22L-2-22Z" fill="#ffcf4a" transform="rotate(${i*30})"/>`).join('')}</g><circle r="10" fill="#ffd45e"/></g>
- <g class="lbl">${DN.map(d=>`<text x="${d.x}" y="${d.y+2}" text-anchor="middle" font-size="6.6" font-weight="700" fill="#f4ecd9" stroke="#06202a" stroke-width="2.2" paint-order="stroke" font-family="Baloo 2">${d.n}</text>`).join('')}</g>`;
+ <g class="lbl">${DN.map(d=>`<text x="${d.x}" y="${d.y+2}" text-anchor="middle" font-size="6.6" font-weight="700" fill="#f4ecd9" stroke="#06202a" stroke-width="2.2" paint-order="stroke" font-family="Baloo 2,Noto Sans Sinhala,Noto Sans Tamil">${T(d.n)}</text>`).join('')}</g>`;
  const isl=$('islT'),inside=(x,y)=>{try{return isl.isPointInFill(new DOMPoint(x,y));}catch(e){return true;}};
  const sample=(c,n)=>{const xs=c.map(p=>p[0]),ys=c.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),o=[];let t=0;
   while(o.length<n&&t++<500){const x=x0+r()*(x1-x0),y=y0+r()*(y1-y0);if(pip(c,x,y)&&inside(x,y))o.push([x,y]);}
@@ -541,12 +689,12 @@ function drawMap(V){
  $('oRain').setAttribute('opacity',rn>0?1:0);
  $('oCloud').setAttribute('opacity',L.flood>28?1:0);
  $('dl').innerHTML=Object.keys(DIS).map(k=>{const v=Number(L[k])||0,d=PREV?v-PREV[k]:0;
-  return `<div class="dchip"><i style="background:${DIS[k].c}"></i><span>${DIS[k].n}</span><b>${v}</b>${d?`<em class="pop ${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d)}</em>`:''}</div>`;}).join('');
+  return `<div class="dchip"><i style="background:${DIS[k].c}"></i><span>${T(DIS[k].n)}</span><b>${v}</b>${d?`<em class="pop ${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d)}</em>`:''}</div>`;}).join('');
  PREV={dengue:+L.dengue||0,flood:+L.flood||0,drought:+L.drought||0,sena:+L.sena||0};
 }
 function showDInfo(i){
  const V=LASTV;if(!V)return;
- $('dinfo').innerHTML=`<b style="color:var(--ink)">${esc(DN[i].n)}</b>: `+Object.keys(DIS).map(k=>`<span style="color:${DIS[k].c}">${DIS[k].n} ${dLevel(V,k,i)}</span>`).join(' · ')+((V.shield||[])[i]?' · <span style="color:#8ff0a4">helped</span>':'');
+ $('dinfo').innerHTML=`<b style="color:var(--ink)">${esc(DN[i].n)}</b>: `+Object.keys(DIS).map(k=>`<span style="color:${DIS[k].c}">${T(DIS[k].n)} ${dLevel(V,k,i)}</span>`).join(' · ')+((V.shield||[])[i]?' · <span style="color:#8ff0a4">'+T('helped')+'</span>':'');
 }
 function fxBurst(kind,epi){
  if(epi!=null&&DM&&DM.tn[epi]){const t=DM.tn[epi];t.classList.remove('hitf');void t.getBoundingClientRect();t.classList.add('hitf');}
@@ -555,12 +703,12 @@ function fxBurst(kind,epi){
  fl.style.background=col;fl.classList.remove('go');mb.classList.remove('shake');void fl.offsetWidth;fl.classList.add('go');mb.classList.add('shake');
 }
 function refresh(V=S){
- $('season').textContent='Season '+Math.min(V.round,V.maxR)+' of '+V.maxR;
+ $('season').textContent=T('Season '+Math.min(V.round,V.maxR)+' of '+V.maxR);
  const w=Math.round(Math.max(0,50-V.trust)/80*100),sc=V.surv>50?'#8ff0a4':V.surv>25?'#f6a21a':'#ff5a4a';
- $('meters').innerHTML=[['Survival',V.surv,sc],['Trust',Math.round(V.trust),'#4aa3ff'],['Lanka wrath','+'+w+'%',`#ff5a4a`,Math.min(100,w*1.6)]].map(([n,v,c,p])=>`<div class="mt ${n==='Survival'&&V.surv<=25?'alarm':''}"><div class="l">${n}<b>${v}</b></div><div class="bar"><i style="width:${p??v}%;background:${c}"></i></div></div>`).join('');
+ $('meters').innerHTML=[['Survival',V.surv,sc],['Trust',Math.round(V.trust),'#4aa3ff'],['Lanka wrath','+'+w+'%',`#ff5a4a`,Math.min(100,w*1.6)]].map(([n,v,c,p])=>`<div class="mt ${n==='Survival'&&V.surv<=25?'alarm':''}"><div class="l">${T(n)}<b>${v}</b></div><div class="bar"><i style="width:${p??v}%;background:${c}"></i></div></div>`).join('');
  const alive=Math.round(Math.max(0,V.surv)/100*20);
  $('folks').innerHTML=Array.from({length:20},(_,i)=>`<svg class="fk ${i<alive?(V.surv<=25?'low':''):'dead'}" viewBox="0 0 12 18" aria-hidden="true"><circle cx="6" cy="4" r="3"/><path d="M1 17c0-6 2-8 5-8s5 2 5 8z"/></svg>`).join('');
- $('pw').innerHTML=ROLES.map(r=>{const nm=V.names&&V.names[r];return `<span class="pc ${(V.seats[r]==='h'||(ONLINE&&V.seats[r]===myUid))?'me':''}">${av(r)}${RN[r].n}${nm?' · '+esc(nm):''} <b>${Number(V.pw[r])||0}</b></span>`;}).join('');
+ $('pw').innerHTML=ROLES.map(r=>{const nm=V.names&&V.names[r];return `<span class="pc ${(V.seats[r]==='h'||(ONLINE&&V.seats[r]===myUid))?'me':''}">${av(r)}${T(RN[r].n)}${nm?' · '+esc(nm):''} <b>${Number(V.pw[r])||0}</b></span>`;}).join('');
  drawMap(V);
 }
 function bigIcon(k){
@@ -590,7 +738,7 @@ function passTo(role){
  return new Promise(res=>{
   if(humans().length<2||lastHuman===role){lastHuman=role;res();return;}
   lastHuman=role;
-  $('pass').innerHTML=`${av(role)}<h2>Pass the phone to ${RN[role].n}</h2><p class="si">${RN[role].si}</p><p>No peeking, everyone else.</p><button class="big" id="pgo">I'm ${RN[role].n}, show my cards</button>`;
+  $('pass').innerHTML=`${av(role)}<h2>${esc('Pass the phone to '+RN[role].n)}</h2><p class="si">${RN[role].si}</p><p>${T('No peeking, everyone else.')}</p><button class="big" id="pgo">${esc("I'm "+RN[role].n+', show my cards')}</button>`;
   $('pass').classList.remove('hide');
   $('pgo').onclick=()=>{tone(440,.1);$('pass').classList.add('hide');res();};
  });
@@ -604,7 +752,7 @@ function choose(role,title,q,opts,flip,grid){
   const mb=document.querySelector('.mapbox');
   const body=grid?`<div class="dgrid">${opts.map((o,i)=>`<button class="dg" data-i="${i}"><b>${esc(o.t)}</b>${o.d?`<span>${esc(o.d)}</span>`:''}</button>`).join('')}</div>`
    :`<div class="cards">${opts.map((o,i)=>`<button class="cd" data-i="${i}"><b>${esc(o.t)}</b>${o.d?`<span>${esc(o.d)}</span>`:''}${fxHtml(o.fx,flip)}</button>`).join('')}</div>`;
-  $('panel').innerHTML=`<div class="who">${av(role)}<div><h4>${esc(title)}</h4></div></div><p class="q">${esc(q)}${grid?' Tap a district here or on the map.':''}</p>`+body;
+  $('panel').innerHTML=`<div class="who">${av(role)}<div><h4>${esc(title)}</h4></div></div><p class="q">${esc(q)}${grid?' '+T('Tap a district here or on the map.'):''}</p>`+body;
   const done=i=>{PICKING=null;if(mb)mb.classList.remove('picking');tone(role==='lanka'?160:600,.18,role==='lanka'?'sawtooth':'sine');res(i);};
   if(grid){PICKING=di=>{const k=opts.findIndex(o=>o.di===di);if(k>=0)done(k);};if(mb)mb.classList.add('picking');}
   else{PICKING=null;if(mb)mb.classList.remove('picking');}
@@ -612,19 +760,19 @@ function choose(role,title,q,opts,flip,grid){
   $('panel').scrollIntoView({behavior:'smooth',block:'nearest'});
  });
 }
-const wait=(html,label)=>new Promise(res=>{$('panel').innerHTML=html+`<button class="big wide" id="nx">${label}</button>`;$('nx').onclick=()=>{tone(500,.1);res();};});
+const wait=(html,label)=>new Promise(res=>{$('panel').innerHTML=html+`<button class="big wide" id="nx">${T(label)}</button>`;$('nx').onclick=()=>{tone(500,.1);res();};});
 const outHtml=o=>'<div class="fx">'+(o||[]).filter(x=>x[1]!==0).map(([n,v,dis])=>`<em class="${(dis?v<0:v>0)?'g':'r'}">${esc(n)} ${v>0?'+':'−'}${Math.abs(Math.round(v))}</em>`).join('')+'</div>';
 
 
 /* ===== round loop (offline + online host) ===== */
 let ONLINE=false,WAIT=new Set(),nextResolve=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const strikeHtml=s=>`<div class="strike"><div class="bigi">${bigIcon(s.kind)}</div><h4>Lanka strikes! ${esc(s.t)}</h4>${s.epi!=null&&DN[s.epi]?`<p class="q" style="color:#ffd6cf;margin:0 0 2px">Epicenter: <b>${esc(DN[s.epi].n)}</b>${s.sh?' · help arrived, damage reduced':''}</p>`:''}<p class="q" style="color:#f3c6c0">${esc(s.d)}</p>${outHtml(s.out)}</div>`;
+const strikeHtml=s=>`<div class="strike"><div class="bigi">${bigIcon(s.kind)}</div><h4>${T('Lanka strikes!')} ${esc(s.t)}</h4>${s.epi!=null&&DN[s.epi]?`<p class="q" style="color:#ffd6cf;margin:0 0 2px">${T('Epicenter:')} <b>${esc(DN[s.epi].n)}</b>${s.sh?' · '+T('help arrived, damage reduced'):''}</p>`:''}<p class="q" style="color:#f3c6c0">${esc(s.d)}</p>${outHtml(s.out)}</div>`;
 function newsHtml(list,season){
- return `<div class="news"><h4 style="margin:0 0 4px">Season ${Number(season)||''} news</h4><ul>${(list||[]).map(n=>{
+ return `<div class="news"><h4 style="margin:0 0 4px">${esc('Season '+(Number(season)||'')+' news')}</h4><ul>${(list||[]).map(n=>{
   if(n.k==='note')return `<li style="color:#ffb3a8">${esc(n.t)}</li>`;
   const r=RN[n.who]?n.who:'lanka',col=r==='lanka'?'#ff8f80':RN[r].c;
-  return `<li><span class="h" style="color:${col}">${r==='lanka'?'Lanka':RN[r].n}${n.k==='dil'?' dilemma':''}:</span> ${esc(n.t)}${outHtml(n.out)}</li>`;}).join('')}</ul></div>`;
+  return `<li><span class="h" style="color:${col}">${T(r==='lanka'?'Lanka':RN[r].n)}${n.k==='dil'?' '+T('dilemma'):''}:</span> ${esc(n.t)}${outHtml(n.out)}</li>`;}).join('')}</ul></div>`;
 }
 async function getChoice(role,title,q,opts,flip,aiFn,grid){
  const seat=S.seats[role];
@@ -705,9 +853,9 @@ function finish(alive,V,mine){
  if(mine.length===1){const h=mine[0];you=h==='lanka'?(alive?'You lose, Mother Lanka.':'You win, Mother Lanka!'):(!alive?'You lose: everyone is gone.':(h===top?'You win!':'You survived, but '+RN[top].n+' wins.'));}
  const host=ONLINE&&isHost();
  $('endIn').innerHTML=`<svg viewBox="0 0 120 120" width="110" height="110"><circle cx="60" cy="60" r="54" fill="${alive?'#2f7d4a':'#a3202a'}"/><path d="${alive?'M36 62l16 16 34-36':'M40 40l40 40M80 40L40 80'}" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/></svg>
- <h2>${head}</h2><p style="color:var(--dim)">${esc(sub)}</p>${you?`<p style="font-size:22px;font-weight:800;color:var(--saf)">${you}</p>`:''}
- <div class="rank">${rank.map(r=>{const nm=V.names&&V.names[r];return `<div>${av(r)}${RN[r].n}${nm?' · '+esc(nm):''}<b>${Number(V.pw[r])||0} power</b></div>`;}).join('')}<div style="color:var(--dim)">Final survival ${Number(V.surv)||0} · trust ${Math.round(Number(V.trust)||0)}</div></div>
- ${ONLINE&&!host?'<p style="color:var(--dim)">Waiting for the host to start a new game…</p>':'<button class="big" id="again">Play again</button>'}<div class="credit" style="margin-top:20px">Game By <b>LioNKoLLA</b></div>`;
+ <h2>${T(head)}</h2><p style="color:var(--dim)">${esc(sub)}</p>${you?`<p style="font-size:22px;font-weight:800;color:var(--saf)">${esc(you)}</p>`:''}
+ <div class="rank">${rank.map(r=>{const nm=V.names&&V.names[r];return `<div>${av(r)}${T(RN[r].n)}${nm?' · '+esc(nm):''}<b>${Number(V.pw[r])||0} ${T('power')}</b></div>`;}).join('')}<div style="color:var(--dim)">${T('Final survival '+(Number(V.surv)||0)+' · trust '+Math.round(Number(V.trust)||0))}</div></div>
+ ${ONLINE&&!host?`<p style="color:var(--dim)">${T('Waiting for the host to start a new game…')}</p>`:`<button class="big" id="again">${T('Play again')}</button>`}<div class="credit" style="margin-top:20px">Game By <b>LioNKoLLA</b></div>`;
  const ag=$('again');
  if(ag)ag.onclick=()=>{if(ONLINE)backToLobby();else{renderSetup();show('setup');}};
  show('end');window.scrollTo(0,0);
@@ -721,7 +869,7 @@ const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const myUid=LS.get('pl_uid')||(()=>{const u='u'+Math.random().toString(36).slice(2,10);LS.set('pl_uid',u);return u;})();
 let fdb=null,room=null,roomCode='',META={},SEATS={},PLAYERS={},ST=null,PR={},ANS=new Set(),shownPrompt=null,endShown=false,lastPhase='',offs=[];
 const isHost=()=>META.host===myUid;
-const oErr=t=>{$('oErr').textContent=t||'';};
+const oErr=t=>{$('oErr').textContent=T(t||'');};
 function cfg(){
  if(FIREBASE_CONFIG)return FIREBASE_CONFIG;
  try{return JSON.parse(LS.get('pl_fb')||'null');}catch(e){return null;}
@@ -797,12 +945,12 @@ function renderLobby(){
  const host=isHost();
  $('lbSeats').innerHTML=['lanka',...ROLES].map(r=>{
   const s=SEATS[r],mine=s&&s.uid===myUid,on=s&&PLAYERS[s.uid];
-  const nm=s?`<span class="nm ${mine?'you':''}">${on?'<span class="on"></span>':''}${esc(s.name||'Player')}${mine?' (you)':''}</span>`:'<span class="nm">AI if empty</span>';
-  const btn=mine?`<button class="tog" data-leave="${r}">Leave</button>`:(s?(host?`<button class="tog" data-kick="${r}">Free</button>`:''):`<button class="tog h" data-take="${r}">Sit here</button>`);
-  return `<div class="seat">${av(r)}<span class="grow">${RN[r].n} <small class="si" style="color:var(--dim)">${RN[r].si}</small>${nm}</span>${btn}</div>`;
- }).join('')+`<p style="font-size:14px;margin:10px 0 0">${Object.keys(PLAYERS).length} online in this room.</p>`;
+  const nm=s?`<span class="nm ${mine?'you':''}">${on?'<span class="on"></span>':''}${esc(s.name||'Player')}${mine?' '+T('(you)'):''}</span>`:`<span class="nm">${T('AI if empty')}</span>`;
+  const btn=mine?`<button class="tog" data-leave="${r}">${T('Leave')}</button>`:(s?(host?`<button class="tog" data-kick="${r}">${T('Free')}</button>`:''):`<button class="tog h" data-take="${r}">${T('Sit here')}</button>`);
+  return `<div class="seat">${av(r)}<span class="grow">${T(RN[r].n)} <small class="si" style="color:var(--dim)">${RN[r].si}</small>${nm}</span>${btn}</div>`;
+ }).join('')+`<p style="font-size:14px;margin:10px 0 0">${T(Object.keys(PLAYERS).length+' online in this room.')}</p>`;
  $('lbStart').classList.toggle('hide',!host);
- $('cpMsg').textContent=host?'You are the host. Start when everyone is seated.':'Waiting for the host to start…';
+ $('cpMsg').textContent=T(host?'You are the host. Start when everyone is seated.':'Waiting for the host to start…');
 }
 $('lbSeats').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!room)return;
@@ -814,7 +962,7 @@ $('lbSeats').addEventListener('click',e=>{
 });
 $('cpLink').onclick=async()=>{
  const url=location.origin+location.pathname+'?room='+roomCode;
- try{await navigator.clipboard.writeText(url);$('cpMsg').textContent='Link copied. Send it to your friends.';}
+ try{await navigator.clipboard.writeText(url);$('cpMsg').textContent=T('Link copied. Send it to your friends.');}
  catch(e){$('cpMsg').textContent=url;}
 };
 $('lbLeave').onclick=()=>{
@@ -875,15 +1023,15 @@ function renderOnline(){
  if(V.phase==='strike'&&V.strike){$('panel').innerHTML=strikeHtml(V.strike);return;}
  if(V.phase==='news'){
   const host=isHost();
-  $('panel').innerHTML=newsHtml(V.news,V.season)+(host?`<button class="big wide" id="nx">${V.last?'See the result':'Next season'}</button>`:'<p class="q" style="margin-top:10px">Waiting for the host to start the next season…</p>');
+  $('panel').innerHTML=newsHtml(V.news,V.season)+(host?`<button class="big wide" id="nx">${T(V.last?'See the result':'Next season')}</button>`:`<p class="q" style="margin-top:10px">${T('Waiting for the host to start the next season…')}</p>`);
   if(host)$('nx').onclick=()=>{tone(500,.1);const r=nextResolve;nextResolve=null;if(r)r();};
   return;
  }
  const w=(V.waiting||[]).filter(r=>RN[r]);
- $('panel').innerHTML=`<div class="wait"><h4 style="margin:0">${V.phase==='lanka'?'Mother Lanka is choosing a disaster…':'Humans are choosing in secret…'}</h4>
-  ${me&&!w.includes(me)&&V.phase==='choose'?'<p class="q">Your choice is locked in.</p>':''}
-  ${w.length?`<p class="q" style="margin:6px 0 0">Waiting for:</p>${w.map(r=>`<span class="pc">${av(r)}${RN[r].n}${V.names&&V.names[r]?' · '+esc(V.names[r]):''}</span>`).join('')}`:''}
-  <p class="q" style="font-size:13px;margin:8px 0 0">Anyone who takes longer than 90 seconds gets an AI pick.</p></div>`;
+ $('panel').innerHTML=`<div class="wait"><h4 style="margin:0">${T(V.phase==='lanka'?'Mother Lanka is choosing a disaster…':'Humans are choosing in secret…')}</h4>
+  ${me&&!w.includes(me)&&V.phase==='choose'?`<p class="q">${T('Your choice is locked in.')}</p>`:''}
+  ${w.length?`<p class="q" style="margin:6px 0 0">${T('Waiting for:')}</p>${w.map(r=>`<span class="pc">${av(r)}${T(RN[r].n)}${V.names&&V.names[r]?' · '+esc(V.names[r]):''}</span>`).join('')}`:''}
+  <p class="q" style="font-size:13px;margin:8px 0 0">${T('Anyone who takes longer than 90 seconds gets an AI pick.')}</p></div>`;
 }
 
 /* ===== online polish: reconnect, host handover, chat ===== */
@@ -892,7 +1040,7 @@ function updateConn(){
  const el=$('conn');let t='';
  if(fdb&&!CONN)t='Connection lost. Reconnecting…';
  else if(room&&META.host&&META.host!==myUid&&!PLAYERS[META.host])t='Host disconnected. Choosing a new host…';
- el.textContent=t;el.classList.toggle('hide',!t);
+ el.textContent=T(t);el.classList.toggle('hide',!t);
 }
 function maybeResume(){if(room&&META.status==='play'&&isHost()&&!LOOPING&&!ENDED&&ST&&ST.phase!=='end')resumeHost();}
 function checkHost(){
@@ -924,7 +1072,7 @@ function chatUi(show){
 function renderChat(){
  const ks=Object.keys(CHAT).sort();
  $('chatList').innerHTML=ks.map(k=>{const m=CHAT[k]||{};const mine=m.u===myUid;
-  return `<div class="cm ${mine?'me':''}"><small>${esc(m.n||'Player')}${RN[m.r]?' · '+RN[m.r].n:''}</small>${esc(String(m.t||'').slice(0,80))}</div>`;}).join('');
+  return `<div class="cm ${mine?'me':''}"><small>${esc(m.n||'Player')}${RN[m.r]?' · '+T(RN[m.r].n):''}</small>${esc(String(m.t||'').slice(0,80))}</div>`;}).join('');
  const L=$('chatList');L.scrollTop=L.scrollHeight;
  if(chatOpen)chatSeen=ks.length;
  const un=Math.max(0,ks.length-chatSeen);
@@ -935,7 +1083,7 @@ function sendChat(t){
  const now=Date.now();if(now-lastSend<700)return;lastSend=now;
  room.child('chat').push({u:myUid,n:LS.get('pl_name')||'Player',r:seatOf()||'',t,ts:now});
 }
-$('chatChips').innerHTML=QUICK.map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('');
+$('chatChips').innerHTML=QUICK.map(q=>`<button data-q="${q}">${esc(q)}</button>`).join('');
 $('chatChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sendChat(b.dataset.q);});
 $('chatSend').onclick=()=>{sendChat($('chatIn').value);$('chatIn').value='';};
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){sendChat($('chatIn').value);$('chatIn').value='';}});
@@ -945,7 +1093,27 @@ $('leaveG').onclick=()=>{$('lbLeave').click();chatOpen=false;chatUi(false);show(
 
 $('map').addEventListener('click',e=>{const g=e.target.closest('[data-d]');if(!g)return;const i=+g.dataset.d;if(PICKING)PICKING(i);showDInfo(i);});
 
-renderSetup();
+/* ===== language switch ===== */
+const STAT=new WeakMap();
+function applyStatic(){
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest('script,style,svg,.si,#subT,#langSw,#panel,#roles,#partyBox,#lbSeats,#endIn,#pass,#chatList,#dl,#meters,#pw,#dinfo,#season,#chatChips,#lbCode,#cpMsg,#chatN')||!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT;}});
+ const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ ns.forEach(n=>{let k=STAT.get(n);if(!k){k=n.nodeValue.replace(/\s+/g,' ').trim();STAT.set(n,k);}const lead=n.nodeValue.match(/^\s*/)[0],trail=n.nodeValue.match(/\s*$/)[0];n.nodeValue=lead+T(k)+trail;});
+ $('subT').textContent=LG==='ta'?'இலங்கை vs மனிதர்கள்':'ලංකා vs මිනිස්සු';
+ $('chatIn').placeholder=T('Say something…');
+ $('dinfo').textContent=T('Tap a district to see its levels.');
+ document.documentElement.lang=LG==='si'?'si':LG==='ta'?'ta':'en';document.body.dataset.l=LG;
+ $('langSw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LG));
+}
+function setLang(l){
+ LG=l;try{localStorage.setItem('pl_lang',l);}catch(e){}
+ applyStatic();renderSetup();
+ $('chatChips').innerHTML=QUICK.map(q=>`<button data-q="${q}">${esc(q)}</button>`).join('');
+ if(room){renderLobby();renderChat();}
+}
+$('langSw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l);});
+
+setLang(LG);
 if(new URLSearchParams(location.search).get('room')){mode='online';renderSetup();onlineEnter();}
 }
 </script>

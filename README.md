@@ -21,3 +21,6 @@ The host's phone runs the game. Empty seats are played by AI.
 
 ## District map
 Sri Lanka is split into 9 districts. Lanka picks where each disaster hits (epicenter); humans with clean-up/help cards choose where to send help. Helped districts get a green dashed shield that cuts the next strike there by 30%. Tap any district on the map to see its levels.
+
+## Languages
+English, Sinhala (සිංහල) and Tamil (தமிழ்). Use the EN / සිං / தமிழ் switch on the title, setup and online screens. The choice is saved on the phone. In online rooms each player can use their own language: the host sends English text and every phone translates it locally.
