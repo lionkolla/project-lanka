@@ -13,3 +13,8 @@ Game By LioNKoLLA
 4. Host on GitHub Pages (Settings, Pages, deploy from `main` / root) or Vercel.
 
 The host's phone runs the game. Empty seats are played by AI.
+
+## Online polish
+- If the host drops, the next player in the room becomes host after 5 seconds and the game continues from the start of the current season.
+- Players who lose connection are reconnected automatically; absent seats get an AI pick so nobody waits.
+- Room chat with quick Sinhala-style reactions, and a Leave button during the game.

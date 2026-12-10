@@ -113,7 +113,7 @@ button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
 .pc.me{outline:2px solid var(--saf)}
 </style>
 <section id="game" class="scr hide"><div class="wrap">
-  <div class="top"><h3>Project <span style="color:var(--saf)">Lanka</span></h3><div id="season"></div></div>
+  <div class="top"><h3>Project <span style="color:var(--saf)">Lanka</span></h3><div style="display:flex;gap:8px;align-items:baseline"><div id="season"></div><button class="ghost hide" id="leaveG" style="min-height:30px;font-size:13px;padding:0 10px">Leave</button></div></div>
   <div class="meters" id="meters"></div>
   <div class="folks"><span>People</span><div id="folks"></div></div>
   <div class="mapbox">
@@ -242,6 +242,29 @@ textarea{min-height:120px;font-family:ui-monospace,monospace;font-size:13px}
 @keyframes sin{from{transform:scale(.9);opacity:0}}
 #title>svg{animation:bob 4s ease-in-out infinite}
 .mt .bar i{transition:width .8s}
+</style>
+<div id="conn" class="conn hide" role="status"></div>
+<button id="chatBtn" class="chatBtn hide">Chat<span id="chatN" class="hide"></span></button>
+<div id="chatBox" class="chatBox hide">
+  <div class="chead"><b>Room chat</b><button class="ghost" id="chatX" style="min-height:32px;padding:0 12px">Close</button></div>
+  <div id="chatList"></div>
+  <div class="chips" id="chatChips"></div>
+  <div class="crow"><input id="chatIn" maxlength="80" placeholder="Say something…" autocomplete="off"><button class="big" id="chatSend" style="padding:0 18px;font-size:16px;box-shadow:none">Send</button></div>
+</div>
+<style>
+.conn{position:fixed;top:0;left:0;right:0;z-index:20;background:#a3202a;color:#fff;text-align:center;padding:6px 10px;font-weight:700;font-size:14px}
+.chatBtn{position:fixed;right:12px;bottom:12px;z-index:15;background:var(--saf);color:#2a1700;font-weight:800;padding:0 18px;box-shadow:0 4px 0 #9c5d00;border-radius:22px}
+.chatBtn span{display:inline-block;margin-left:6px;background:var(--mar);color:#fff;border-radius:10px;padding:0 7px;font-size:13px}
+.chatBox{position:fixed;left:8px;right:8px;bottom:8px;max-width:540px;margin:0 auto;z-index:25;background:#0b2f3a;border:2px solid #1d5867;border-radius:18px;padding:10px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#chatList{height:min(34vh,240px);overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:2px}
+.cm{background:#123f4c;border-radius:12px;padding:4px 10px;font-size:15px;align-self:flex-start;max-width:92%;overflow-wrap:anywhere}
+.cm.me{align-self:flex-end;background:#18505e}
+.cm small{display:block;color:var(--dim);font-size:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+.chips button{flex:none;background:#24434b;padding:0 12px;min-height:34px;border-radius:17px;font-size:14px;font-weight:700}
+.crow{display:flex;gap:8px}
+.crow input{flex:1}
 </style>
 <section id="end" class="scr hide"><div class="wrap" id="endIn"></div></section>
 <div id="pass" class="pass hide"></div>
@@ -526,18 +549,38 @@ function newsHtml(list,season){
 async function getChoice(role,title,q,opts,flip,aiFn){
  const seat=S.seats[role];
  if(seat==='ai')return aiFn();
- if(ONLINE)return remoteAsk(role,{title,q,opts,flip:!!flip},aiFn);
+ if(ONLINE){const i=await remoteAsk(role,{title,q,opts,flip:!!flip},aiFn);if(stale())throw STALE;return i;}
  await passTo(role);return choose(role,title,q,opts,flip);
+}
+let LOOPING=false,EPOCH=0,MYEP=0,ENDED=false;
+const STALE=new Error('stale');
+const stale=()=>ONLINE&&!!room&&(META.host!==myUid||MYEP!==EPOCH);
+function runLoop(){
+ if(LOOPING)return;LOOPING=true;MYEP=++EPOCH;
+ loop().catch(e=>{if(e!==STALE)oErr('The game stopped. Start again from the lobby.');}).finally(()=>{LOOPING=false;});
+}
+function snapSave(){
+ if(!room||stale())return;
+ room.child('snap').set(JSON.parse(JSON.stringify({round:S.round,maxR:S.maxR,surv:S.surv,trust:S.trust,lv:S.lv,pw:S.pw,seats:S.seats,names:S.names||{},greed:S.greed||{}})));
+}
+async function resumeHost(){
+ if(LOOPING||ENDED||!room||!isHost()||META.status!=='play'||!ST||ST.phase==='end')return;
+ let sn=null;try{sn=(await room.child('snap').get()).val();}catch(e){}
+ if(LOOPING||ENDED||!isHost()||(ST&&ST.phase==='end'))return;
+ if(!sn){await room.update({'meta/status':'lobby',state:null,prompts:null,answers:null});return;}
+ ONLINE=true;newGame(sn.seats||{});Object.assign(S,sn);S.over=false;S.seats=sn.seats||{};S.names=sn.names||{};S.greed=sn.greed||S.greed;WAIT=new Set();
+ await room.update({prompts:null,answers:null});
+ runLoop();
 }
 async function loop(){
  while(!S.over){
   const news=[];
-  if(ONLINE)setPhase('lanka');
+  if(ONLINE){snapSave();setPhase('lanka');}
   const hand=draw(LC,3);
   const li=await getChoice('lanka','Season '+S.round+': strike the humans','Mother Lanka, choose one disaster. Low trust makes you stronger.',hand,true,()=>aiLanka(hand));
   const lc=hand[li],lo=applyFx(lc.fx,'lanka'),strike={t:lc.t,d:lc.d,out:lo,kind:kindOf(lc.fx)};
   news.push({who:'lanka',k:'act',t:lc.t,out:lo});
-  if(ONLINE){setPhase('strike',{strike});await sleep(3800);}
+  if(ONLINE){setPhase('strike',{strike});await sleep(3800);if(stale())throw STALE;}
   else{refresh();tone(110,.5,'sawtooth');fxBurst(strike.kind);if(humans().some(h=>h!=='lanka'))await wait(strikeHtml(strike),'Brace yourselves');}
   const dr=rnd(ROLES);
   const runRole=async r=>{
@@ -558,9 +601,9 @@ async function loop(){
   lastHuman=null;
   endSeason().forEach(t=>news.push({k:'note',t}));
   const dead=S.surv<=0,done=S.round>=S.maxR,last=dead||done;
-  if(ONLINE){setPhase('news',{news,season:S.round,last});await new Promise(r=>nextResolve=r);}
+  if(ONLINE){setPhase('news',{news,season:S.round,last});await new Promise(r=>nextResolve=r);if(stale())throw STALE;}
   else{refresh();await wait(newsHtml(news,S.round),last?'See the result':'Next season');}
-  if(last){S.over=true;const rank=ROLES.slice().sort((a,b)=>S.pw[b]-S.pw[a]);
+  if(last){S.over=true;ENDED=true;const rank=ROLES.slice().sort((a,b)=>S.pw[b]-S.pw[a]);
    if(ONLINE)setPhase('end',{result:{alive:!dead,top:rank[0]}});
    else finish(!dead,S,humans());}
   else S.round++;
@@ -608,7 +651,7 @@ async function initFb(){
  try{
   if(!window.firebase){await loadJs('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await loadJs('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');}
   if(!firebase.apps.length)firebase.initializeApp(c);
-  fdb=firebase.database();return true;
+  fdb=firebase.database();watchConn();return true;
  }catch(e){oErr('Could not load Firebase. Check your internet and that this page is not blocked.');return false;}
 }
 function obView(v){['obCfg','obEntry','obLobby'].forEach(id=>$(id).classList.toggle('hide',id!==v));}
@@ -646,17 +689,20 @@ async function joinRoom(code,silent){
  roomCode=code;room=fdb.ref('rooms/'+code);LS.set('pl_room',code);oErr('');
  const me=room.child('players/'+myUid);me.set({name:n});me.onDisconnect().remove();
  const sub=(path,fn)=>{const r=room.child(path),h=r.on('value',s=>fn(s.val()));offs.push(()=>r.off('value',h));};
- sub('meta',v=>{META=v||{};onMeta();});
+ sub('meta',v=>{META=v||{};onMeta();checkHost();maybeResume();});
  sub('seats',v=>{SEATS=v||{};renderLobby();});
- sub('players',v=>{PLAYERS=v||{};renderLobby();});
- sub('state',v=>{ST=v;renderOnline();});
+ sub('players',v=>{PLAYERS=v||{};renderLobby();checkHost();});
+ sub('state',v=>{ST=v;renderOnline();maybeResume();});
+ {const cr=room.child('chat').limitToLast(40),h=cr.on('value',s=>{CHAT=s.val()||{};renderChat();});offs.push(()=>cr.off('value',h));}
+ chatUi(true);updateConn();
  sub('prompts',v=>{PR=v||{};renderOnline();});
  $('lbCode').textContent=code;obView('obLobby');show('online');
 }
 function onMeta(){
+ if(LOOPING&&META.host&&META.host!==myUid){const r=nextResolve;nextResolve=null;if(r)r();}
  if(!META.host){return;}
  if(META.status==='play'){ONLINE=true;if($('game').classList.contains('hide')&&$('end').classList.contains('hide')){buildMap();show('game');}renderOnline();}
- else{ONLINE=true;endShown=false;ST=null;show('online');obView('obLobby');renderLobby();}
+ else{ONLINE=true;endShown=false;ENDED=false;ST=null;show('online');obView('obLobby');renderLobby();}
 }
 function seatOf(){return ['lanka',...ROLES].find(r=>SEATS[r]&&SEATS[r].uid===myUid)||null;}
 function renderLobby(){
@@ -686,7 +732,7 @@ $('cpLink').onclick=async()=>{
 };
 $('lbLeave').onclick=()=>{
  const r=seatOf();if(r)room.child('seats/'+r).remove();
- room.child('players/'+myUid).remove();offs.forEach(f=>f());offs=[];room=null;LS.del('pl_room');ONLINE=false;obView('obEntry');
+ room.child('players/'+myUid).remove();offs.forEach(f=>f());offs=[];room=null;LS.del('pl_room');ONLINE=false;CHAT={};chatSeen=0;chatOpen=false;chatUi(false);obView('obEntry');
 };
 $('lbStart').onclick=async()=>{
  if(!isHost())return;
@@ -696,19 +742,20 @@ $('lbStart').onclick=async()=>{
  oErr('');
  await room.update({state:null,prompts:null,answers:null});
  ONLINE=true;newGame(seats);S.names=names;WAIT=new Set();S.phase='lanka';
+ ENDED=false;runLoop();
  await room.child('meta/status').set('play');
- pubState();loop().catch(()=>oErr('The game stopped. Start again from the lobby.'));
 };
 function backToLobby(){if(!isHost())return;room.update({state:null,prompts:null,answers:null,'meta/status':'lobby'});}
 
 /* host: publish state + ask remote players */
 function setPhase(ph,extra){S.phase=ph;S.extra=extra||{};pubState();}
 function pubState(){
- if(!room)return;
+ if(!room||stale())return;
  const o={round:S.round,maxR:S.maxR,surv:S.surv,trust:S.trust,lv:S.lv,pw:S.pw,seats:S.seats,names:S.names||{},phase:S.phase,waiting:[...WAIT],...(S.extra||{})};
  room.child('state').set(JSON.parse(JSON.stringify(o)));
 }
 function remoteAsk(role,p,aiFn){
+ if(stale()||!PLAYERS[S.seats[role]])return Promise.resolve(aiFn());
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  WAIT.add(role);pubState();
  room.child('prompts/'+role).set(JSON.parse(JSON.stringify({...p,id})));
@@ -751,6 +798,63 @@ function renderOnline(){
   ${w.length?`<p class="q" style="margin:6px 0 0">Waiting for:</p>${w.map(r=>`<span class="pc">${av(r)}${RN[r].n}${V.names&&V.names[r]?' · '+esc(V.names[r]):''}</span>`).join('')}`:''}
   <p class="q" style="font-size:13px;margin:8px 0 0">Anyone who takes longer than 90 seconds gets an AI pick.</p></div>`;
 }
+
+/* ===== online polish: reconnect, host handover, chat ===== */
+let CONN=true,hostTimer=null,CHAT={},chatOpen=false,chatSeen=0,lastSend=0;
+function updateConn(){
+ const el=$('conn');let t='';
+ if(fdb&&!CONN)t='Connection lost. Reconnecting…';
+ else if(room&&META.host&&META.host!==myUid&&!PLAYERS[META.host])t='Host disconnected. Choosing a new host…';
+ el.textContent=t;el.classList.toggle('hide',!t);
+}
+function maybeResume(){if(room&&META.status==='play'&&isHost()&&!LOOPING&&!ENDED&&ST&&ST.phase!=='end')resumeHost();}
+function checkHost(){
+ updateConn();
+ if(!room||!META.host)return;
+ const away=!PLAYERS[META.host];
+ if(!away||!PLAYERS[myUid]){clearTimeout(hostTimer);hostTimer=null;return;}
+ if(hostTimer)return;
+ hostTimer=setTimeout(()=>{
+  hostTimer=null;
+  if(!room||!META.host||PLAYERS[META.host]||!PLAYERS[myUid])return;
+  if(Object.keys(PLAYERS).sort()[0]!==myUid)return;
+  const old=META.host;
+  room.child('meta/host').transaction(c=>c===old?myUid:undefined);
+ },5000);
+}
+function watchConn(){
+ fdb.ref('.info/connected').on('value',s=>{
+  CONN=s.val()===true;updateConn();
+  if(CONN&&room){const me=room.child('players/'+myUid);me.set({name:LS.get('pl_name')||'Player'});me.onDisconnect().remove();}
+ });
+}
+const QUICK=['Aiyo!','Hari hari','Trust me','Suspicious…','Help me!','Ado!'];
+function chatUi(show){
+ $('chatBtn').classList.toggle('hide',!show||chatOpen);
+ $('chatBox').classList.toggle('hide',!show||!chatOpen);
+ $('leaveG').classList.toggle('hide',!(show&&ONLINE));
+}
+function renderChat(){
+ const ks=Object.keys(CHAT).sort();
+ $('chatList').innerHTML=ks.map(k=>{const m=CHAT[k]||{};const mine=m.u===myUid;
+  return `<div class="cm ${mine?'me':''}"><small>${esc(m.n||'Player')}${RN[m.r]?' · '+RN[m.r].n:''}</small>${esc(String(m.t||'').slice(0,80))}</div>`;}).join('');
+ const L=$('chatList');L.scrollTop=L.scrollHeight;
+ if(chatOpen)chatSeen=ks.length;
+ const un=Math.max(0,ks.length-chatSeen);
+ $('chatN').textContent=un;$('chatN').classList.toggle('hide',!un);
+}
+function sendChat(t){
+ t=String(t||'').trim().slice(0,80);if(!t||!room)return;
+ const now=Date.now();if(now-lastSend<700)return;lastSend=now;
+ room.child('chat').push({u:myUid,n:LS.get('pl_name')||'Player',r:seatOf()||'',t,ts:now});
+}
+$('chatChips').innerHTML=QUICK.map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('');
+$('chatChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)sendChat(b.dataset.q);});
+$('chatSend').onclick=()=>{sendChat($('chatIn').value);$('chatIn').value='';};
+$('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter'){sendChat($('chatIn').value);$('chatIn').value='';}});
+$('chatBtn').onclick=()=>{chatOpen=true;chatUi(true);renderChat();};
+$('chatX').onclick=()=>{chatOpen=false;chatUi(true);};
+$('leaveG').onclick=()=>{$('lbLeave').click();chatOpen=false;chatUi(false);show('online');obView('obEntry');};
 
 renderSetup();
 if(new URLSearchParams(location.search).get('room')){mode='online';renderSetup();onlineEnter();}
