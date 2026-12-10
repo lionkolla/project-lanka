@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Lanka: Lanka vs Minissu (Online)</title>
+<meta name="claude:search" content="A strategy party game where one side plays the island of Sri Lanka unleashing dengue, floods, drought and crop pests, and five roles (Government, Mudalali, Media, Doctors, Public) try to keep the people alive for eight seasons. Each season brings hard choices and moral dilemmas that trade power against survival. Play solo against AI or pass one phone around with friends. Like Project Planet Earth vs Humanity, set in Sri Lanka.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+Sinhala:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tense, playful monsoon-night party game, Lankan street-banner energy
+   IDEA: a Lankan TV news-desk map of the island on a stormy night
+   PICTURE: the island itself, with dengue dots, floods, drought and sena worms spreading on it
+   COLOUR and TYPE: deep monsoon sea, island green, saffron accent, Lanka maroon; Baloo 2 + Noto Sans Sinhala
+   LAYOUT: meters on top, map in the middle, choice cards in a panel below; stacks for phones */
+:root{color-scheme:dark;--sea:#0a2833;--sea2:#0f3a47;--ink:#f4ecd9;--dim:#b9c6c4;--saf:#f6a21a;--mar:#a3202a;--land:#2f7d4a;--card:#123f4c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.45 "Baloo 2","Noto Sans Sinhala",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.si{font-family:"Noto Sans Sinhala",sans-serif;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:14px}
+button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 28px}
+.scr{min-height:100vh}
+#title{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 18px;background:radial-gradient(ellipse at 50% 35%,#16525f 0,var(--sea) 65%)}
+#title h1{font-size:clamp(38px,11vw,58px);line-height:1;margin:14px 0 4px;font-weight:800;text-wrap:balance}
+#title h1 b{color:var(--saf)}
+#title .sub{font-size:22px;color:var(--dim);margin:0 0 6px}
+#title .tag{max-width:30em;color:var(--dim);margin:6px 0 22px}
+.big{background:var(--saf);color:#2a1700;font-weight:800;font-size:20px;padding:10px 34px;box-shadow:0 5px 0 #9c5d00}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #9c5d00}
+.credit{margin-top:26px;font-size:14px;letter-spacing:.02em;color:#8fb0ad}
+.credit b{color:var(--ink)}
+</style>
+<section id="title" class="scr">
+  <svg viewBox="0 0 200 200" width="150" height="150" aria-hidden="true">
+    <circle cx="100" cy="100" r="92" fill="#0f3a47" stroke="#1e5f6c" stroke-width="3"/>
+    <path d="M104 30C116 34 124 60 136 88C150 120 152 150 140 172C128 188 104 194 86 186C66 177 56 152 56 126C56 98 66 74 80 56C88 44 96 28 104 30Z" fill="#2f7d4a"/>
+    <path d="M86 186C104 194 128 188 140 172C132 176 120 178 108 176C94 172 82 166 72 160C74 172 78 180 86 186Z" fill="#1f5a35"/>
+    <circle cx="96" cy="110" r="7" fill="#e0473a"/><circle cx="118" cy="132" r="5" fill="#e0473a"/>
+    <path d="M60 140q10 6 20 0t20 0" stroke="#3d8fe0" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M100 52l8 10-8 8-8-8z" fill="#f6a21a"/>
+  </svg>
+  <h1>Project <b>Lanka</b></h1>
+  <p class="sub"><span class="si">ලංකා</span> vs <span class="si">මිනිස්සු</span></p>
+  <p class="tag">Be the island and wipe out the people with dengue, floods, drought and sena worms. Or join the Government, Mudalali, Media, Doctors and Public to survive 8 seasons, and finish with the most power.</p>
+  <button class="big" id="bStart">Play</button>
+  <div class="credit">Game By <b>LioNKoLLA</b></div>
+</section>
+
+<style>
+#setup h2{font-size:32px;line-height:1.05;margin:16px 0 4px}
+#setup p{color:var(--dim);margin:0 0 14px}
+.modes{display:grid;gap:12px}
+.mode{background:var(--card);text-align:left;padding:14px 16px;border:2px solid #1d5867}
+.mode[aria-pressed=true]{border-color:var(--saf)}
+.mode b{display:block;font-size:20px}
+.mode span{color:var(--dim);font-size:15px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.rb{background:#0d3440;display:flex;align-items:center;gap:10px;padding:8px 10px;text-align:left;border:2px solid transparent}
+.rb[aria-pressed=true]{border-color:var(--saf);background:#18505e}
+.rb small{display:block;color:var(--dim);font-size:13px}
+.av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 15px "Noto Sans Sinhala";color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.seat{display:flex;align-items:center;gap:10px;background:#0d3440;border-radius:12px;padding:6px 10px;margin-top:8px}
+.seat .grow{flex:1}
+.tog{background:#24434b;padding:0 14px;font-weight:700;min-width:90px}
+.tog.h{background:var(--saf);color:#2a1700}
+#goBtn{margin-top:18px;width:100%}
+.err{color:#ff9d8a;min-height:22px;font-size:14px}
+</style>
+<section id="setup" class="scr hide"><div class="wrap">
+  <h2>Choose your side</h2>
+  <p>Solo against AI, or pass one phone around with friends.</p>
+  <div class="modes">
+    <button class="mode" data-m="lanka" aria-pressed="false"><b>Play as Mother Lanka <span class="si">ලංකා මාතා</span></b><span>You are the island. Unleash disasters on 5 AI humans.</span></button>
+    <button class="mode" data-m="human" aria-pressed="true"><b>Play as Humanity</b><span>Pick one role. AI plays the island and your 4 teammates.</span></button>
+    <button class="mode" data-m="party" aria-pressed="false"><b>Party: pass &amp; play</b><span>2 to 6 friends share this phone. Each choice is secret.</span></button>
+    <button class="mode" data-m="online" aria-pressed="false"><b>Online room</b><span>Friends join from their own phones with a room code. Empty seats are AI.</span></button>
+  </div>
+  <div id="roleBox"><div class="roles" id="roles"></div></div>
+  <div id="partyBox" class="hide"></div>
+  <button class="big" id="goBtn">Start the 8 seasons</button>
+  <div class="err" id="err"></div>
+</div></section>
+
+<style>
+#game .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#game .top h3{margin:0;font-size:22px}
+#season{color:var(--saf);font-weight:800}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.mt{background:#0d3440;border-radius:10px;padding:5px 8px}
+.mt .l{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+.mt .l b{color:var(--ink);font-size:15px}
+.bar{height:8px;background:#06202a;border-radius:6px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.mapbox{position:relative;background:radial-gradient(ellipse at 50% 45%,#14505d 0,#0b2e3a 70%);border-radius:20px;overflow:hidden;border:2px solid #17505d}
+#map{display:block;width:100%;height:auto;max-height:46vh}
+.wave{animation:drift 6s linear infinite}
+@keyframes drift{to{transform:translateX(-40px)}}
+.dl{position:absolute;right:8px;top:8px;display:grid;gap:4px}
+.dchip{display:flex;align-items:center;gap:6px;background:rgba(6,30,38,.82);border-radius:9px;padding:2px 8px;font-size:13px;white-space:nowrap}
+.dchip i{width:10px;height:10px;border-radius:50%}
+.dchip b{min-width:2ch;text-align:right}
+.pw{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pc{display:flex;align-items:center;gap:6px;background:#0d3440;border-radius:20px;padding:2px 10px 2px 3px;font-size:14px}
+.pc .av{width:26px;height:26px;font-size:12px}
+.pc.me{outline:2px solid var(--saf)}
+</style>
+<section id="game" class="scr hide"><div class="wrap">
+  <div class="top"><h3>Project <span style="color:var(--saf)">Lanka</span></h3><div id="season"></div></div>
+  <div class="meters" id="meters"></div>
+  <div class="mapbox">
+    <svg id="map" viewBox="0 0 220 300" role="img" aria-label="Map of Sri Lanka showing the disasters"></svg>
+    <div class="dl" id="dl"></div>
+  </div>
+  <div class="pw" id="pw"></div>
+  <div id="panel"></div>
+</div></section>
+
+<style>
+#panel h4{font-size:24px;line-height:1.1;margin:10px 0 2px}
+#panel .who{display:flex;align-items:center;gap:10px;margin-top:6px}
+#panel .q{color:var(--dim);margin:2px 0 8px}
+.cards{display:grid;gap:9px}
+.cd{background:var(--card);text-align:left;padding:10px 12px;border:2px solid #1d5867;box-shadow:0 4px 0 #071d25;transition:transform .15s}
+.cd:hover{border-color:var(--saf)}
+.cd:active{transform:translateY(3px)}
+.cd b{font-size:18px;display:block;line-height:1.2}
+.cd span{color:var(--dim);font-size:14px;display:block}
+.fx{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.fx em{font-style:normal;font-size:13px;font-weight:700;padding:1px 8px;border-radius:8px;background:#0a2a34;white-space:nowrap}
+.fx .g{color:#8ff0a4}.fx .r{color:#ff8f80}
+.strike{background:linear-gradient(160deg,#5a0f16,#2a0a10);border:2px solid var(--mar);border-radius:16px;padding:12px 14px;margin-top:10px}
+.news{background:#0d3440;border-radius:16px;padding:10px 12px;margin-top:10px}
+.news li{margin:6px 0;list-style:none}
+.news ul{padding:0;margin:0}
+.news .h{font-weight:800}
+.wide{width:100%;margin-top:12px}
+.pass{position:fixed;inset:0;background:var(--sea);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:9}
+.pass .av{width:84px;height:84px;font-size:32px;margin-bottom:10px}
+.pass h2{font-size:30px;margin:0 0 4px;line-height:1.1}
+.pass p{color:var(--dim);margin:0 0 18px}
+#end .wrap{text-align:center;padding-top:40px}
+#end h2{font-size:clamp(34px,10vw,48px);line-height:1.05;margin:10px 0}
+#end .rank{text-align:left;background:#0d3440;border-radius:16px;padding:10px 14px;margin:16px 0}
+#end .rank div{display:flex;align-items:center;gap:10px;padding:5px 0}
+#end .rank b{margin-left:auto}
+</style>
+
+<style>
+#online h2{font-size:32px;line-height:1.05;margin:16px 0 4px}
+#online p{color:var(--dim);margin:0 0 12px}
+.box{background:var(--card);border:2px solid #1d5867;border-radius:16px;padding:12px 14px;margin-top:12px}
+.box label{display:block;font-weight:700;margin-bottom:4px}
+input,textarea{width:100%;font:16px "Baloo 2",sans-serif;color:var(--ink);background:#06202a;border:2px solid #1d5867;border-radius:12px;padding:9px 12px;min-height:44px}
+input:focus,textarea:focus{outline:none;border-color:var(--saf)}
+textarea{min-height:120px;font-family:ui-monospace,monospace;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.row>*{flex:1 1 140px}
+.ghost{background:#24434b;font-weight:700;padding:0 14px}
+.code{font-size:46px;font-weight:800;letter-spacing:.12em;color:var(--saf);line-height:1;margin:4px 0}
+.seat .nm{font-size:14px;color:var(--dim);display:block}
+.seat .nm.you{color:var(--saf)}
+.on{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8ff0a4;margin-right:4px}
+.wait{background:#0d3440;border-radius:16px;padding:12px 14px;margin-top:10px}
+.wait .pc{margin:4px 4px 0 0;display:inline-flex}
+</style>
+<section id="online" class="scr hide"><div class="wrap">
+  <h2>Online room</h2>
+  <p>One phone hosts the game. Friends open the same link and type the room code.</p>
+  <div id="obCfg" class="box hide">
+    <label for="cfgIn">Paste your Firebase config</label>
+    <p style="font-size:14px">From Firebase console, Project settings, Your apps, Web app. It must include databaseURL. You can also put it in FIREBASE_CONFIG at the top of the script before you upload the file.</p>
+    <textarea id="cfgIn" placeholder="const firebaseConfig = { apiKey: ..., databaseURL: ..., ... };"></textarea>
+    <div class="row"><button class="big" id="cfgSave">Save config</button></div>
+  </div>
+  <div id="obEntry" class="box hide">
+    <label for="nmIn">Your name</label>
+    <input id="nmIn" maxlength="16" autocomplete="nickname" placeholder="e.g. Kasun">
+    <div class="row"><button class="big" id="mkRoom">Create room</button></div>
+    <label for="codeIn" style="margin-top:14px">Or join with a code</label>
+    <div class="row"><input id="codeIn" maxlength="4" placeholder="ABCD" style="text-transform:uppercase"><button class="ghost" id="jnRoom">Join</button></div>
+    <div class="row"><button class="ghost" id="cfgReset">Change Firebase config</button></div>
+  </div>
+  <div id="obLobby" class="hide">
+    <div class="box" style="text-align:center"><div>Room code</div><div class="code" id="lbCode"></div><div class="row"><button class="ghost" id="cpLink">Copy invite link</button></div><div id="cpMsg" style="font-size:14px;color:var(--dim);min-height:20px"></div></div>
+    <div class="box"><label>Take a seat</label><div id="lbSeats"></div></div>
+    <div class="row"><button class="big" id="lbStart">Start the game</button></div>
+    <div class="row"><button class="ghost" id="lbLeave">Leave room</button></div>
+  </div>
+  <div class="err" id="oErr"></div>
+  <div class="row"><button class="ghost" id="obBack">Back</button></div>
+</div></section>
+<section id="end" class="scr hide"><div class="wrap" id="endIn"></div></section>
+<div id="pass" class="pass hide"></div>
+
+<script>
+{
+//CORE-START
+const DIS={dengue:{n:'Dengue',si:'ඩෙංගු',c:'#ff5a4a'},flood:{n:'Floods',si:'ගංවතුර',c:'#4aa3ff'},drought:{n:'Drought',si:'නියඟය',c:'#f39a2c'},sena:{n:'Sena worm',si:'සේනා',c:'#c4e04a'}};
+const ROLES=['gov','mud','med','doc','pub'];
+const RN={lanka:{n:'Mother Lanka',si:'ලංකා මාතා',c:'#a3202a',i:'ල'},gov:{n:'Government',si:'ආණ්ඩුව',c:'#c9961a',i:'ආ'},mud:{n:'Mudalali',si:'මුදලාලි',c:'#2f9a5a',i:'මු'},med:{n:'Media',si:'මාධ්‍ය',c:'#a845b8',i:'මා'},doc:{n:'Doctors',si:'වෛද්‍යවරු',c:'#2a9fb3',i:'වෛ'},pub:{n:'Public',si:'ජනතාව',c:'#d9682c',i:'ජ'}};
+const LC=[
+ {t:'Monsoon arrives',d:'The south-west monsoon hits. Kelani and Kalu rivers rise.',fx:{flood:34,dengue:6}},
+ {t:'Mosquito boom',d:'Every coconut shell and tyre becomes a breeding pond.',fx:{dengue:34}},
+ {t:'Dry Yala season',d:'Village tanks crack. Wells in the dry zone go empty.',fx:{drought:34}},
+ {t:'Sena swarm',d:'Fall armyworm marches through the paddy and maize.',fx:{sena:34}},
+ {t:'Hill landslide',d:'Heavy rain loosens the hills of Badulla and Kegalle.',fx:{surv:-12,flood:14}},
+ {t:'WhatsApp rumour storm',d:'"Banks close tomorrow!" Everyone panics.',fx:{trust:-18,surv:-5}},
+ {t:'Reservoirs empty',d:'No water at Victoria dam. Power cuts begin.',fx:{drought:22,trust:-8}},
+ {t:'Clogged drains',d:'Plastic chokes the canals of Colombo.',fx:{flood:20,dengue:18}},
+ {t:'Crop failure',d:'Heat and worms ruin the Maha harvest.',fx:{sena:20,drought:16}}
+];
+const ACT={
+ gov:[
+  {t:'Army clean-up drive',d:'Soldiers clear breeding sites house to house.',fx:{dengue:-16,me:-1}},
+  {t:'Emergency relief fund',d:'Dry rations and cash for affected families.',fx:{surv:8,me:-2}},
+  {t:'Open the spill gates',d:'Save the towns, but lose stored water.',fx:{flood:-18,drought:6}},
+  {t:'Gag the TV channels',d:'"Stop spreading fear." Media loses power.',fx:{trust:-5,me:2,hit:{med:-2}}},
+  {t:'Import rice',d:'Fill the shops before prices explode.',fx:{sena:-10,surv:4,me:-2}},
+  {t:'Scheduled power cuts',d:'Save water in the dams, anger the people.',fx:{drought:-14,trust:-6,me:1}}
+ ],
+ mud:[
+  {t:'Donate water bowsers',d:'Free drinking water to dry villages.',fx:{drought:-14,trust:3,me:-2}},
+  {t:'Sell water at triple price',d:'Business is business, malli.',fx:{me:4,trust:-6,surv:-3}},
+  {t:'Fund drain clearing',d:'Your company name on every canal.',fx:{flood:-12,dengue:-8,me:-2}},
+  {t:'Import pesticides',d:'Bulk order against the armyworm.',fx:{sena:-18,me:-1}},
+  {t:'Hoard rice, sell later',d:'Lock the stores and wait for the price.',fx:{me:4,surv:-4}},
+  {t:'Sponsor solar panels',d:'Rooftop solar for schools and hospitals.',fx:{drought:-12,trust:2,me:-1}}
+ ],
+ med:[
+  {t:'Dengue awareness ad',d:'"Clean your garden every Sunday."',fx:{dengue:-12,trust:3}},
+  {t:'Flood early-warning live',d:'Rolling river levels on every channel.',fx:{flood:-12,surv:3}},
+  {t:'Breaking news drama',d:'Loud music, red text, record ratings.',fx:{me:3,trust:-5}},
+  {t:'Fact-check the rumours',d:'Bust the WhatsApp fake news.',fx:{trust:12}},
+  {t:'Telethon fundraiser',d:'The whole country donates on live TV.',fx:{surv:6,me:-1}},
+  {t:'Farmer tips show',d:'Experts teach pest and water control.',fx:{sena:-10,drought:-4}}
+ ],
+ doc:[
+  {t:'Fogging and larvicide',d:'PHI teams fog every lane at dusk.',fx:{dengue:-20,me:-1}},
+  {t:'Field hospitals',d:'Tents and drips in every district.',fx:{surv:8,me:-1}},
+  {t:'Drought-proof paddy seed',d:'Lab-bred seed that needs less water.',fx:{drought:-10,sena:-8,me:-2}},
+  {t:'Biocontrol wasps',d:'Release natural enemies of the sena.',fx:{sena:-20,me:-1}},
+  {t:'Publish research for fame',d:'A paper with your name, nothing more.',fx:{me:3}},
+  {t:'Rain-water harvesting',d:'Tanks on every roof.',fx:{drought:-14,flood:-4,me:-1}}
+ ],
+ pub:[
+  {t:'Shramadana clean-up',d:'The whole lane cleans together.',fx:{dengue:-14,trust:4}},
+  {t:'Sandbag the river bank',d:'Neighbours stack bags through the night.',fx:{flood:-16,me:-1}},
+  {t:'Save water at home',d:'Bucket baths and no car washing.',fx:{drought:-10}},
+  {t:'Panic buying',d:'Empty the shelves before anyone else.',fx:{me:3,surv:-3,trust:-4}},
+  {t:'Help the neighbours',d:'Share food and shelter after the storm.',fx:{surv:5,trust:5,me:-1}},
+  {t:'Home garden (gewaththa)',d:'Grow your own veg and greens.',fx:{sena:-8,surv:3}}
+ ]
+};
+const DIL={
+ gov:[
+  {q:'A big foreign loan arrives, with heavy conditions.',a:{t:'Take the loan',fx:{surv:6,trust:-6,me:2}},b:{t:'Refuse it',fx:{surv:-3,trust:3}}},
+  {q:'Election next year! Hand out free goodies?',a:{t:'Yes, free goodies',fx:{me:4,trust:3,surv:-5}},b:{t:'No, spend on relief',fx:{trust:-2,surv:4,me:-1}}}
+ ],
+ mud:[
+  {q:'A company wants to bulldoze the mangroves for a hotel. Your cut is big.',a:{t:'Take the deal',fx:{me:5,flood:10}},b:{t:'Protect the mangroves',fx:{me:-1,trust:3}}},
+  {q:'Your workers ask for leave to save their flooded homes.',a:{t:'Refuse, keep the shop open',fx:{me:3,trust:-4,surv:-2}},b:{t:'Grant the leave',fx:{me:-2,surv:4,trust:3}}}
+ ],
+ med:[
+  {q:'A leaked video of a minister lands on your desk.',a:{t:'Air it tonight',fx:{me:4,trust:-4,hit:{gov:-3}}},b:{t:'Bury it, focus on the crisis',fx:{me:-1,trust:2}}},
+  {q:'A sponsor asks you to hide a pesticide scandal.',a:{t:'Hide it, keep the money',fx:{me:4,sena:10}},b:{t:'Report the truth',fx:{me:-2,trust:5}}}
+ ],
+ doc:[
+  {q:'The union wants to strike for better pay.',a:{t:'Strike!',fx:{me:4,surv:-6}},b:{t:'Keep working',fx:{me:-1,surv:2,trust:2}}},
+  {q:'An untested "miracle paani" cure is trending. Endorse it for fame?',a:{t:'Endorse it',fx:{me:3,trust:-7,dengue:6}},b:{t:'Warn people off it',fx:{me:-1,trust:3}}}
+ ],
+ pub:[
+  {q:'Your neighbour\'s water tank is full of larvae.',a:{t:'Report it to the PHI',fx:{dengue:-10,trust:-2}},b:{t:'Mind your own business',fx:{dengue:6,me:1}}},
+  {q:'A protest at Galle Face demands relief money.',a:{t:'Join the protest',fx:{me:3,trust:-5,hit:{gov:-2}}},b:{t:'Stay home and help locally',fx:{surv:3,trust:2}}}
+ ]
+};
+const S={};
+const cl=v=>Math.max(0,Math.min(100,v));
+const rnd=(a)=>a[Math.floor(Math.random()*a.length)];
+const draw=(a,n)=>a.slice().sort(()=>Math.random()-.5).slice(0,n);
+function newGame(seats){
+ Object.assign(S,{round:1,maxR:8,surv:66,trust:50,lv:{dengue:20,flood:5,drought:15,sena:5},pw:{gov:5,mud:5,med:5,doc:5,pub:5},seats,greed:{},over:false});
+ ROLES.forEach(r=>S.greed[r]=.15+Math.random()*.3);
+}
+const tMult=()=>.6+S.trust/125;
+const wrath=()=>1+Math.max(0,50-S.trust)/80;
+function applyFx(fx,src){
+ const out=[],m=src==='lanka'?wrath():tMult();
+ for(const k in fx){
+  let v=fx[k];
+  if(DIS[k]){ if(src!=='lanka'&&v<0)v*=m; if(src==='lanka'&&v>0)v*=m; const b=S.lv[k]; S.lv[k]=cl(b+Math.round(v)); out.push([DIS[k].n,S.lv[k]-b,1]); }
+  else if(k==='surv'){ if(src==='lanka'&&v<0)v*=m; const b=S.surv; S.surv=cl(b+Math.round(v)); out.push(['Survival',S.surv-b]); }
+  else if(k==='trust'){ const b=S.trust; S.trust=cl(b+v); out.push(['Trust',S.trust-b]); }
+  else if(k==='me'&&src!=='lanka'){ S.pw[src]+=v; out.push(['Power',v]); }
+  else if(k==='hit'){ for(const r in v){ S.pw[r]+=v[r]; out.push([RN[r].n+' power',v[r]]); } }
+ }
+ return out;
+}
+function endSeason(){
+ const out=[];
+ for(const k in S.lv) if(S.lv[k]>0) S.lv[k]=cl(S.lv[k]+8);
+ const sum=Object.values(S.lv).reduce((a,b)=>a+b,0);
+ let d=Math.round(sum/8); if(S.trust<20){d+=3;out.push('Chaos in the streets: trust is too low (extra −3).');}
+ const full=Object.keys(S.lv).filter(k=>S.lv[k]>=100); d+=full.length*5;
+ full.forEach(k=>out.push(DIS[k].n+' is out of control (extra −5).'));
+ S.surv=cl(S.surv-d);
+ out.unshift('Disasters spread and take '+d+' survival.');
+ return out;
+}
+function aiLanka(hand){
+ let best=0,bs=-1e9;
+ hand.forEach((c,i)=>{let s=Math.random()*6;for(const k in c.fx){const v=c.fx[k];if(DIS[k])s+=v*wrath()*(1+S.lv[k]/80);else if(k==='surv')s+=-v*2.2;else if(k==='trust')s+=-v*(S.trust<35?1.2:.7);}if(s>bs){bs=s;best=i;}});
+ return best;
+}
+function val(fx){let s=0;for(const k in fx){const v=fx[k];if(DIS[k]){if(v<0)s+=Math.min(-v*tMult(),S.lv[k])*(S.lv[k]/40+.2);else s-=v*.5;}else if(k==='surv')s+=v*(S.surv<40?2.2:1.4);else if(k==='trust')s+=v*(S.trust<45?1:.5);}return s;}
+function aiAct(role,opts){
+ if(Math.random()<S.greed[role]){let b=0;opts.forEach((o,i)=>{if((o.fx.me||0)>(opts[b].fx.me||0))b=i;});return b;}
+ let b=0,bs=-1e9;opts.forEach((o,i)=>{const s=val(o.fx)+Math.random()*2;if(s>bs){bs=s;b=i;}});return b;
+}
+function aiDil(role,d){const sa=(d.a.fx.me||0)>(d.b.fx.me||0)?0:1;return Math.random()<S.greed[role]+.1?sa:(val(d.a.fx)>=val(d.b.fx)?0:1);}
+//CORE-END
+
+const $=id=>document.getElementById(id);
+const show=id=>['title','setup','game','end','online'].forEach(s=>$(s).classList.toggle('hide',s!==id));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const av=r=>`<span class="av" style="background:${RN[r].c}">${RN[r].i}</span>`;
+let AC=null;
+function tone(f,d,type){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+
+/* setup */
+let mode='human',myRole='gov',party={lanka:'h',gov:'h',mud:'ai',med:'ai',doc:'ai',pub:'ai'};
+function renderSetup(){
+ document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+ $('roleBox').classList.toggle('hide',mode!=='human');
+ $('partyBox').classList.toggle('hide',mode!=='party');
+ $('roles').innerHTML=ROLES.map(r=>`<button class="rb" data-r="${r}" aria-pressed="${r===myRole}">${av(r)}<span>${RN[r].n}<small class="si">${RN[r].si}</small></span></button>`).join('');
+ $('partyBox').innerHTML=['lanka',...ROLES].map(r=>`<div class="seat">${av(r)}<span class="grow">${RN[r].n} <small class="si" style="color:var(--dim)">${RN[r].si}</small></span><button class="tog ${party[r]==='h'?'h':''}" data-s="${r}">${party[r]==='h'?'Player':'AI'}</button></div>`).join('');
+}
+$('setup').addEventListener('click',e=>{
+ const m=e.target.closest('.mode'),rb=e.target.closest('.rb'),tg=e.target.closest('.tog');
+ if(m)mode=m.dataset.m; if(rb)myRole=rb.dataset.r; if(tg)party[tg.dataset.s]=party[tg.dataset.s]==='h'?'ai':'h';
+ if(m||rb||tg){$('err').textContent='';renderSetup();}
+});
+$('bStart').onclick=()=>{tone(520,.15);renderSetup();show('setup');};
+$('goBtn').onclick=()=>{
+ if(mode==='online'){onlineEnter();return;}
+ ONLINE=false;
+ let seats={lanka:'ai'};ROLES.forEach(r=>seats[r]='ai');
+ if(mode==='lanka')seats.lanka='h'; else if(mode==='human')seats[myRole]='h';
+ else{ seats={...party}; const n=Object.values(seats).filter(v=>v==='h').length; if(n<2){$('err').textContent='Party mode needs at least 2 players. Tap AI to switch a seat to Player.';return;} }
+ tone(660,.2);newGame(seats);show('game');buildMap();refresh();loop();
+};
+
+/* map */
+const ISL='M118 28C132 34 142 70 156 104C174 148 178 196 164 234C150 268 118 284 92 276C62 266 46 232 44 192C42 152 54 112 74 82C88 60 104 26 118 28Z';
+const JAF='M96 30C104 16 132 14 142 24C132 32 112 36 96 30Z';
+let dots=[],worms=[];
+function seeded(s){return()=>{s=(s*9301+49297)%233280;return s/233280;};}
+function buildMap(){
+ const r=seeded(7);dots=[];worms=[];
+ while(dots.length<20){const a=r()*6.283,d=Math.sqrt(r());const x=106+Math.cos(a)*d*44,y=168+Math.sin(a)*d*88;dots.push([x,y]);}
+ while(worms.length<12){const a=r()*6.283,d=Math.sqrt(r());worms.push([104+Math.cos(a)*d*34,150+Math.sin(a)*d*60]);}
+ $('map').innerHTML=`<defs><clipPath id="cp"><path d="${ISL}"/><path d="${JAF}"/></clipPath>
+ <radialGradient id="dry" cx="60%" cy="25%" r="70%"><stop offset="0" stop-color="#f39a2c"/><stop offset="1" stop-color="#f39a2c" stop-opacity="0"/></radialGradient>
+ <linearGradient id="wet" x1="0" x2="1"><stop offset="0" stop-color="#4aa3ff"/><stop offset=".6" stop-color="#4aa3ff" stop-opacity="0"/></linearGradient></defs>
+ <g class="wave" opacity=".35" stroke="#6fc3d3" fill="none" stroke-width="1.5">${[40,120,200,270].map(y=>`<path d="M-20 ${y}q10-6 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0"/>`).join('')}</g>
+ <path d="${ISL}" fill="#0c2730" transform="translate(4 6)"/>
+ <path d="${ISL}" fill="#2f7d4a" stroke="#7fc98f" stroke-width="1.5"/><path d="${JAF}" fill="#2f7d4a" stroke="#7fc98f" stroke-width="1.5"/>
+ <g clip-path="url(#cp)"><path d="M70 170C88 150 120 150 130 175C138 205 120 230 100 232C80 230 66 200 70 170Z" fill="#245f3a"/>
+ <rect id="oDry" x="30" y="10" width="170" height="200" fill="url(#dry)" opacity="0"/>
+ <rect id="oWet" x="30" y="140" width="120" height="150" fill="url(#wet)" opacity="0"/>
+ <g id="oRain" stroke="#a9d6ff" stroke-width="1.2" opacity="0">${Array.from({length:22},(_,i)=>`<line x1="${40+i*6}" y1="${150+(i*37)%90}" x2="${36+i*6}" y2="${160+(i*37)%90}"/>`).join('')}</g></g>
+ <g id="oWorm">${worms.map(([x,y])=>`<path d="M${x} ${y}q3-4 6 0t6 0" stroke="#c4e04a" stroke-width="3" fill="none" stroke-linecap="round" opacity="0"/>`).join('')}</g>
+ <g id="oDot">${dots.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#ff5a4a" stroke="#fff" stroke-width=".8" opacity="0"/>`).join('')}</g>
+ <g font-size="8" fill="#e8f2ea" font-family="Baloo 2" font-weight="700">
+ ${[['Jaffna',104,44],['Trinco',138,108],['Kandy',104,178],['Colombo',50,212],['Batti',156,170],['Galle',74,272]].map(([n,x,y])=>`<circle cx="${x-6}" cy="${y-3}" r="1.8" fill="#f6a21a"/><text x="${x-2}" y="${y}">${n}</text>`).join('')}</g>`;
+}
+function drawMap(V){
+ const L=V.lv;
+ $('oDry').setAttribute('opacity',(L.drought/110).toFixed(2));
+ $('oWet').setAttribute('opacity',(L.flood/90).toFixed(2));
+ $('oRain').setAttribute('opacity',(L.flood>30?.8:0));
+ [...$('oDot').children].forEach((c,i)=>c.setAttribute('opacity',i<Math.round(L.dengue/5)?1:0));
+ [...$('oWorm').children].forEach((c,i)=>c.setAttribute('opacity',i<Math.round(L.sena/8)?1:0));
+ $('dl').innerHTML=Object.keys(DIS).map(k=>`<div class="dchip"><i style="background:${DIS[k].c}"></i><span>${DIS[k].n}</span><b>${Number(L[k])||0}</b></div>`).join('');
+}
+function refresh(V=S){
+ $('season').textContent='Season '+Math.min(V.round,V.maxR)+' of '+V.maxR;
+ const w=Math.round(Math.max(0,50-V.trust)/80*100);
+ $('meters').innerHTML=[['Survival',V.surv,'#8ff0a4'],['Trust',Math.round(V.trust),'#4aa3ff'],['Lanka wrath','+'+w+'%',`#ff5a4a`,Math.min(100,w*1.6)]].map(([n,v,c,p])=>`<div class="mt"><div class="l">${n}<b>${v}</b></div><div class="bar"><i style="width:${p??v}%;background:${c}"></i></div></div>`).join('');
+ $('pw').innerHTML=ROLES.map(r=>{const nm=V.names&&V.names[r];return `<span class="pc ${(V.seats[r]==='h'||(ONLINE&&V.seats[r]===myUid))?'me':''}">${av(r)}${RN[r].n}${nm?' · '+esc(nm):''} <b>${Number(V.pw[r])||0}</b></span>`;}).join('');
+ drawMap(V);
+}
+
+/* input */
+const humans=()=>Object.keys(S.seats).filter(k=>S.seats[k]==='h');
+let lastHuman=null;
+function passTo(role){
+ return new Promise(res=>{
+  if(humans().length<2||lastHuman===role){lastHuman=role;res();return;}
+  lastHuman=role;
+  $('pass').innerHTML=`${av(role)}<h2>Pass the phone to ${RN[role].n}</h2><p class="si">${RN[role].si}</p><p>No peeking, everyone else.</p><button class="big" id="pgo">I'm ${RN[role].n}, show my cards</button>`;
+  $('pass').classList.remove('hide');
+  $('pgo').onclick=()=>{tone(440,.1);$('pass').classList.add('hide');res();};
+ });
+}
+const fxHtml=(fx,flip)=>'<div class="fx">'+Object.entries(fx||{}).flatMap(([k,v])=>{
+ if(k==='hit')return Object.entries(v).map(([r,x])=>[RN[r].n+' power',x,0]);
+ const n=DIS[k]?DIS[k].n:{surv:'Survival',trust:'Trust',me:'Your power'}[k];return[[n,v,DIS[k]?1:0]];
+}).map(([n,v,dis])=>{const good=dis?(flip?v>0:v<0):(flip?v<0:v>0);v=Number(v)||0;return `<em class="${good?'g':'r'}">${esc(n)} ${v>0?'+':'−'}${Math.abs(v)}</em>`;}).join('')+'</div>';
+function choose(role,title,q,opts,flip){
+ return new Promise(res=>{
+  $('panel').innerHTML=`<div class="who">${av(role)}<div><h4>${esc(title)}</h4></div></div><p class="q">${esc(q)}</p><div class="cards">${opts.map((o,i)=>`<button class="cd" data-i="${i}"><b>${esc(o.t)}</b>${o.d?`<span>${esc(o.d)}</span>`:''}${fxHtml(o.fx,flip)}</button>`).join('')}</div>`;
+  $('panel').querySelectorAll('.cd').forEach(b=>b.onclick=()=>{tone(role==='lanka'?160:600,.18,role==='lanka'?'sawtooth':'sine');res(+b.dataset.i);});
+  $('panel').scrollIntoView({behavior:'smooth',block:'nearest'});
+ });
+}
+const wait=(html,label)=>new Promise(res=>{$('panel').innerHTML=html+`<button class="big wide" id="nx">${label}</button>`;$('nx').onclick=()=>{tone(500,.1);res();};});
+const outHtml=o=>'<div class="fx">'+(o||[]).filter(x=>x[1]!==0).map(([n,v,dis])=>`<em class="${(dis?v<0:v>0)?'g':'r'}">${esc(n)} ${v>0?'+':'−'}${Math.abs(Math.round(v))}</em>`).join('')+'</div>';
+
+
+/* ===== round loop (offline + online host) ===== */
+let ONLINE=false,WAIT=new Set(),nextResolve=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const strikeHtml=s=>`<div class="strike"><h4>Lanka strikes! ${esc(s.t)}</h4><p class="q" style="color:#f3c6c0">${esc(s.d)}</p>${outHtml(s.out)}</div>`;
+function newsHtml(list,season){
+ return `<div class="news"><h4 style="margin:0 0 4px">Season ${Number(season)||''} news</h4><ul>${(list||[]).map(n=>{
+  if(n.k==='note')return `<li style="color:#ffb3a8">${esc(n.t)}</li>`;
+  const r=RN[n.who]?n.who:'lanka',col=r==='lanka'?'#ff8f80':RN[r].c;
+  return `<li><span class="h" style="color:${col}">${r==='lanka'?'Lanka':RN[r].n}${n.k==='dil'?' dilemma':''}:</span> ${esc(n.t)}${outHtml(n.out)}</li>`;}).join('')}</ul></div>`;
+}
+async function getChoice(role,title,q,opts,flip,aiFn){
+ const seat=S.seats[role];
+ if(seat==='ai')return aiFn();
+ if(ONLINE)return remoteAsk(role,{title,q,opts,flip:!!flip},aiFn);
+ await passTo(role);return choose(role,title,q,opts,flip);
+}
+async function loop(){
+ while(!S.over){
+  const news=[];
+  if(ONLINE)setPhase('lanka');
+  const hand=draw(LC,3);
+  const li=await getChoice('lanka','Season '+S.round+': strike the humans','Mother Lanka, choose one disaster. Low trust makes you stronger.',hand,true,()=>aiLanka(hand));
+  const lc=hand[li],lo=applyFx(lc.fx,'lanka'),strike={t:lc.t,d:lc.d,out:lo};
+  news.push({who:'lanka',k:'act',t:lc.t,out:lo});
+  if(ONLINE){setPhase('strike',{strike});await sleep(3800);}
+  else{refresh();tone(110,.5,'sawtooth');if(humans().some(h=>h!=='lanka'))await wait(strikeHtml(strike),'Brace yourselves');}
+  const dr=rnd(ROLES);
+  const runRole=async r=>{
+   const res={r};
+   if(r===dr){const d=rnd(DIL[r]),o=[d.a,d.b];res.dil=o[await getChoice(r,'Dilemma for '+RN[r].n,d.q,o,false,()=>aiDil(r,d))];}
+   const opts=draw(ACT[r],3);
+   const secret=ONLINE||humans().length>1;
+   res.act=opts[await getChoice(r,RN[r].n+': your move',secret?'Your choice stays secret until the news.':'Pick one action for this season.',opts,false,()=>aiAct(r,opts))];
+   return res;
+  };
+  let picks=[];
+  if(ONLINE){setPhase('choose');picks=await Promise.all(ROLES.map(runRole));}
+  else for(const r of ROLES)picks.push(await runRole(r));
+  for(const p of picks){
+   if(p.dil)news.push({who:p.r,k:'dil',t:p.dil.t,out:applyFx(p.dil.fx,p.r)});
+   news.push({who:p.r,k:'act',t:p.act.t,out:applyFx(p.act.fx,p.r)});
+  }
+  lastHuman=null;
+  endSeason().forEach(t=>news.push({k:'note',t}));
+  const dead=S.surv<=0,done=S.round>=S.maxR,last=dead||done;
+  if(ONLINE){setPhase('news',{news,season:S.round,last});await new Promise(r=>nextResolve=r);}
+  else{refresh();await wait(newsHtml(news,S.round),last?'See the result':'Next season');}
+  if(last){S.over=true;const rank=ROLES.slice().sort((a,b)=>S.pw[b]-S.pw[a]);
+   if(ONLINE)setPhase('end',{result:{alive:!dead,top:rank[0]}});
+   else finish(!dead,S,humans());}
+  else S.round++;
+ }
+}
+function finish(alive,V,mine){
+ const rank=ROLES.slice().sort((a,b)=>V.pw[b]-V.pw[a]),top=rank[0];
+ let head,sub;
+ if(!alive){head='Lanka wins';sub='The island has taken back its land. Humanity did not survive the '+V.round+' seasons.';tone(90,1.2,'sawtooth');}
+ else{head='Humanity survives';sub=RN[top].n+' ends with the most power ('+V.pw[top]+') and wins the game.';tone(660,.3);setTimeout(()=>tone(880,.4),200);}
+ let you='';
+ if(mine.length===1){const h=mine[0];you=h==='lanka'?(alive?'You lose, Mother Lanka.':'You win, Mother Lanka!'):(!alive?'You lose: everyone is gone.':(h===top?'You win!':'You survived, but '+RN[top].n+' wins.'));}
+ const host=ONLINE&&isHost();
+ $('endIn').innerHTML=`<svg viewBox="0 0 120 120" width="110" height="110"><circle cx="60" cy="60" r="54" fill="${alive?'#2f7d4a':'#a3202a'}"/><path d="${alive?'M36 62l16 16 34-36':'M40 40l40 40M80 40L40 80'}" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/></svg>
+ <h2>${head}</h2><p style="color:var(--dim)">${esc(sub)}</p>${you?`<p style="font-size:22px;font-weight:800;color:var(--saf)">${you}</p>`:''}
+ <div class="rank">${rank.map(r=>{const nm=V.names&&V.names[r];return `<div>${av(r)}${RN[r].n}${nm?' · '+esc(nm):''}<b>${Number(V.pw[r])||0} power</b></div>`;}).join('')}<div style="color:var(--dim)">Final survival ${Number(V.surv)||0} · trust ${Math.round(Number(V.trust)||0)}</div></div>
+ ${ONLINE&&!host?'<p style="color:var(--dim)">Waiting for the host to start a new game…</p>':'<button class="big" id="again">Play again</button>'}<div class="credit" style="margin-top:20px">Game By <b>LioNKoLLA</b></div>`;
+ const ag=$('again');
+ if(ag)ag.onclick=()=>{if(ONLINE)backToLobby();else{renderSetup();show('setup');}};
+ show('end');window.scrollTo(0,0);
+}
+
+/* ===== online (Firebase Realtime Database) ===== */
+// Paste your Firebase web config here before uploading to GitHub, e.g.
+// const FIREBASE_CONFIG = {apiKey:"...",authDomain:"...",databaseURL:"https://xxx-default-rtdb.firebaseio.com",projectId:"...",appId:"..."};
+const FIREBASE_CONFIG = null;
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const myUid=LS.get('pl_uid')||(()=>{const u='u'+Math.random().toString(36).slice(2,10);LS.set('pl_uid',u);return u;})();
+let fdb=null,room=null,roomCode='',META={},SEATS={},PLAYERS={},ST=null,PR={},ANS=new Set(),shownPrompt=null,endShown=false,lastPhase='',offs=[];
+const isHost=()=>META.host===myUid;
+const oErr=t=>{$('oErr').textContent=t||'';};
+function cfg(){
+ if(FIREBASE_CONFIG)return FIREBASE_CONFIG;
+ try{return JSON.parse(LS.get('pl_fb')||'null');}catch(e){return null;}
+}
+function parseCfg(txt){
+ const m=txt.match(/\{[\s\S]*\}/);if(!m)return null;
+ const j=m[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g,'$1"$2":').replace(/'/g,'"').replace(/,\s*}/g,'}');
+ try{const o=JSON.parse(j);return o.databaseURL&&o.apiKey?o:null;}catch(e){return null;}
+}
+function loadJs(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s);});}
+async function initFb(){
+ if(fdb)return true;
+ const c=cfg();if(!c)return false;
+ try{
+  if(!window.firebase){await loadJs('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');await loadJs('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js');}
+  if(!firebase.apps.length)firebase.initializeApp(c);
+  fdb=firebase.database();return true;
+ }catch(e){oErr('Could not load Firebase. Check your internet and that this page is not blocked.');return false;}
+}
+function obView(v){['obCfg','obEntry','obLobby'].forEach(id=>$(id).classList.toggle('hide',id!==v));}
+async function onlineEnter(){
+ show('online');oErr('');
+ if(!cfg()){obView('obCfg');return;}
+ obView('obEntry');
+ $('nmIn').value=LS.get('pl_name')||'';
+ const q=new URLSearchParams(location.search).get('room');if(q)$('codeIn').value=q.toUpperCase().slice(0,4);
+ if(!(await initFb()))return;
+ const last=LS.get('pl_room');
+ if(last&&(!q||q.toUpperCase()===last))joinRoom(last,true);
+}
+$('cfgSave').onclick=()=>{const c=parseCfg($('cfgIn').value);if(!c){oErr('That does not look like a Firebase config with apiKey and databaseURL.');return;}LS.set('pl_fb',JSON.stringify(c));oErr('');onlineEnter();};
+$('cfgReset').onclick=()=>{LS.del('pl_fb');location.reload();};
+$('obBack').onclick=()=>{renderSetup();show('setup');};
+const myName=()=>{const n=$('nmIn').value.trim().slice(0,16);if(n)LS.set('pl_name',n);return n;};
+$('mkRoom').onclick=async()=>{
+ const n=myName();if(!n){oErr('Type your name first.');return;}
+ if(!(await initFb()))return;
+ const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let code='';for(let i=0;i<4;i++)code+=A[Math.floor(Math.random()*A.length)];
+ try{await fdb.ref('rooms/'+code).set({meta:{host:myUid,status:'lobby',t:firebase.database.ServerValue.TIMESTAMP}});joinRoom(code);}
+ catch(e){oErr('Firebase refused the write. Check your database rules (see the setup note).');}
+};
+$('jnRoom').onclick=async()=>{
+ const n=myName();if(!n){oErr('Type your name first.');return;}
+ const code=$('codeIn').value.trim().toUpperCase();if(code.length!==4){oErr('Room codes have 4 letters.');return;}
+ if(!(await initFb()))return;joinRoom(code);
+};
+async function joinRoom(code,silent){
+ let snap;try{snap=await fdb.ref('rooms/'+code+'/meta').get();}catch(e){oErr('Could not reach Firebase. Check databaseURL and rules.');return;}
+ if(!snap.exists()){if(!silent)oErr('No room with code '+code+'.');LS.del('pl_room');return;}
+ const n=LS.get('pl_name')||myName()||'Player';
+ offs.forEach(f=>f());offs=[];
+ roomCode=code;room=fdb.ref('rooms/'+code);LS.set('pl_room',code);oErr('');
+ const me=room.child('players/'+myUid);me.set({name:n});me.onDisconnect().remove();
+ const sub=(path,fn)=>{const r=room.child(path),h=r.on('value',s=>fn(s.val()));offs.push(()=>r.off('value',h));};
+ sub('meta',v=>{META=v||{};onMeta();});
+ sub('seats',v=>{SEATS=v||{};renderLobby();});
+ sub('players',v=>{PLAYERS=v||{};renderLobby();});
+ sub('state',v=>{ST=v;renderOnline();});
+ sub('prompts',v=>{PR=v||{};renderOnline();});
+ $('lbCode').textContent=code;obView('obLobby');show('online');
+}
+function onMeta(){
+ if(!META.host){return;}
+ if(META.status==='play'){ONLINE=true;if($('game').classList.contains('hide')&&$('end').classList.contains('hide')){buildMap();show('game');}renderOnline();}
+ else{ONLINE=true;endShown=false;ST=null;show('online');obView('obLobby');renderLobby();}
+}
+function seatOf(){return ['lanka',...ROLES].find(r=>SEATS[r]&&SEATS[r].uid===myUid)||null;}
+function renderLobby(){
+ if(!room)return;
+ const host=isHost();
+ $('lbSeats').innerHTML=['lanka',...ROLES].map(r=>{
+  const s=SEATS[r],mine=s&&s.uid===myUid,on=s&&PLAYERS[s.uid];
+  const nm=s?`<span class="nm ${mine?'you':''}">${on?'<span class="on"></span>':''}${esc(s.name||'Player')}${mine?' (you)':''}</span>`:'<span class="nm">AI if empty</span>';
+  const btn=mine?`<button class="tog" data-leave="${r}">Leave</button>`:(s?(host?`<button class="tog" data-kick="${r}">Free</button>`:''):`<button class="tog h" data-take="${r}">Sit here</button>`);
+  return `<div class="seat">${av(r)}<span class="grow">${RN[r].n} <small class="si" style="color:var(--dim)">${RN[r].si}</small>${nm}</span>${btn}</div>`;
+ }).join('')+`<p style="font-size:14px;margin:10px 0 0">${Object.keys(PLAYERS).length} online in this room.</p>`;
+ $('lbStart').classList.toggle('hide',!host);
+ $('cpMsg').textContent=host?'You are the host. Start when everyone is seated.':'Waiting for the host to start…';
+}
+$('lbSeats').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||!room)return;
+ if(b.dataset.take){const r=b.dataset.take;const n=LS.get('pl_name')||'Player';
+  ['lanka',...ROLES].forEach(x=>{if(x!==r&&SEATS[x]&&SEATS[x].uid===myUid)room.child('seats/'+x).remove();});
+  room.child('seats/'+r).transaction(cur=>cur&&cur.uid!==myUid?undefined:{uid:myUid,name:n});tone(600,.1);}
+ if(b.dataset.leave)room.child('seats/'+b.dataset.leave).remove();
+ if(b.dataset.kick&&isHost())room.child('seats/'+b.dataset.kick).remove();
+});
+$('cpLink').onclick=async()=>{
+ const url=location.origin+location.pathname+'?room='+roomCode;
+ try{await navigator.clipboard.writeText(url);$('cpMsg').textContent='Link copied. Send it to your friends.';}
+ catch(e){$('cpMsg').textContent=url;}
+};
+$('lbLeave').onclick=()=>{
+ const r=seatOf();if(r)room.child('seats/'+r).remove();
+ room.child('players/'+myUid).remove();offs.forEach(f=>f());offs=[];room=null;LS.del('pl_room');ONLINE=false;obView('obEntry');
+};
+$('lbStart').onclick=async()=>{
+ if(!isHost())return;
+ const seats={},names={};
+ ['lanka',...ROLES].forEach(r=>{const s=SEATS[r];seats[r]=s?s.uid:'ai';if(s)names[r]=s.name||'Player';});
+ if(!Object.values(seats).some(v=>v!=='ai')){oErr('At least one person needs a seat.');return;}
+ oErr('');
+ await room.update({state:null,prompts:null,answers:null});
+ ONLINE=true;newGame(seats);S.names=names;WAIT=new Set();S.phase='lanka';
+ await room.child('meta/status').set('play');
+ pubState();loop().catch(()=>oErr('The game stopped. Start again from the lobby.'));
+};
+function backToLobby(){if(!isHost())return;room.update({state:null,prompts:null,answers:null,'meta/status':'lobby'});}
+
+/* host: publish state + ask remote players */
+function setPhase(ph,extra){S.phase=ph;S.extra=extra||{};pubState();}
+function pubState(){
+ if(!room)return;
+ const o={round:S.round,maxR:S.maxR,surv:S.surv,trust:S.trust,lv:S.lv,pw:S.pw,seats:S.seats,names:S.names||{},phase:S.phase,waiting:[...WAIT],...(S.extra||{})};
+ room.child('state').set(JSON.parse(JSON.stringify(o)));
+}
+function remoteAsk(role,p,aiFn){
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ WAIT.add(role);pubState();
+ room.child('prompts/'+role).set(JSON.parse(JSON.stringify({...p,id})));
+ return new Promise(res=>{
+  const ref=room.child('answers/'+role);let done=false;
+  const h=ref.on('value',s=>{const v=s.val();if(v&&v.id===id&&!done)fin(Math.max(0,Math.min(p.opts.length-1,v.i|0)));});
+  const to=setTimeout(()=>fin(aiFn()),90000);
+  function fin(i){if(done)return;done=true;clearTimeout(to);ref.off('value',h);room.child('prompts/'+role).remove();WAIT.delete(role);pubState();res(i);}
+ });
+}
+
+/* every device: draw the shared state */
+function renderOnline(){
+ if(!ST||META.status!=='play')return;
+ const V=ST;V.lv=V.lv||{};V.pw=V.pw||{};V.seats=V.seats||{};
+ const mine=['lanka',...ROLES].filter(r=>V.seats[r]===myUid);
+ if(V.phase==='end'){if(!endShown){endShown=true;finish(!!(V.result&&V.result.alive),V,mine);}return;}
+ endShown=false;
+ if($('game').classList.contains('hide')){buildMap();show('game');}
+ refresh(V);
+ if(V.phase!==lastPhase){if(V.phase==='strike')tone(110,.5,'sawtooth');if(V.phase==='news')tone(520,.15);lastPhase=V.phase;}
+ const me=mine[0],p=me&&PR[me];
+ if(p&&!ANS.has(p.id)){
+  if(shownPrompt!==p.id){shownPrompt=p.id;
+   choose(me,String(p.title||''),String(p.q||''),Array.isArray(p.opts)?p.opts:[],!!p.flip).then(i=>{
+    ANS.add(p.id);room.child('answers/'+me).set({id:p.id,i});shownPrompt=null;renderOnline();});}
+  return;
+ }
+ shownPrompt=null;
+ if(V.phase==='strike'&&V.strike){$('panel').innerHTML=strikeHtml(V.strike);return;}
+ if(V.phase==='news'){
+  const host=isHost();
+  $('panel').innerHTML=newsHtml(V.news,V.season)+(host?`<button class="big wide" id="nx">${V.last?'See the result':'Next season'}</button>`:'<p class="q" style="margin-top:10px">Waiting for the host to start the next season…</p>');
+  if(host)$('nx').onclick=()=>{tone(500,.1);const r=nextResolve;nextResolve=null;if(r)r();};
+  return;
+ }
+ const w=(V.waiting||[]).filter(r=>RN[r]);
+ $('panel').innerHTML=`<div class="wait"><h4 style="margin:0">${V.phase==='lanka'?'Mother Lanka is choosing a disaster…':'Humans are choosing in secret…'}</h4>
+  ${me&&!w.includes(me)&&V.phase==='choose'?'<p class="q">Your choice is locked in.</p>':''}
+  ${w.length?`<p class="q" style="margin:6px 0 0">Waiting for:</p>${w.map(r=>`<span class="pc">${av(r)}${RN[r].n}${V.names&&V.names[r]?' · '+esc(V.names[r]):''}</span>`).join('')}`:''}
+  <p class="q" style="font-size:13px;margin:8px 0 0">Anyone who takes longer than 90 seconds gets an AI pick.</p></div>`;
+}
+
+renderSetup();
+if(new URLSearchParams(location.search).get('room')){mode='online';renderSetup();onlineEnter();}
+}
+</script>
+</body>
+</html>

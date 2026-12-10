@@ -1,1 +1,15 @@
-# project-lanka
+# Project Lanka (ලංකා vs මිනිස්සු)
+
+A Sri Lankan take on *Project Planet: Earth vs Humanity*. One side plays Mother Lanka and unleashes dengue, floods, drought and sena worms. The other side (Government, Mudalali, Media, Doctors, Public) must keep the people alive for 8 seasons and finish with the most power.
+
+Modes: solo vs AI, pass-and-play on one phone, and online rooms (Firebase Realtime Database).
+
+Game By LioNKoLLA
+
+## Online setup
+1. Create a Firebase **Realtime Database**.
+2. Rules: `{ "rules": { "rooms": { ".read": true, ".write": true } } }`
+3. Put your web config into `FIREBASE_CONFIG` near the bottom of `index.html` (needs `databaseURL`), or paste it in the game the first time you open **Online room**.
+4. Host on GitHub Pages (Settings, Pages, deploy from `main` / root) or Vercel.
+
+The host's phone runs the game. Empty seats are played by AI.
