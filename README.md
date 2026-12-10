@@ -18,3 +18,6 @@ The host's phone runs the game. Empty seats are played by AI.
 - If the host drops, the next player in the room becomes host after 5 seconds and the game continues from the start of the current season.
 - Players who lose connection are reconnected automatically; absent seats get an AI pick so nobody waits.
 - Room chat with quick Sinhala-style reactions, and a Leave button during the game.
+
+## District map
+Sri Lanka is split into 9 districts. Lanka picks where each disaster hits (epicenter); humans with clean-up/help cards choose where to send help. Helped districts get a green dashed shield that cuts the next strike there by 30%. Tap any district on the map to see its levels.
